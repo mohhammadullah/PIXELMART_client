@@ -1,5 +1,6 @@
 import { ArrowUpRight, Menu } from "lucide-react";
 
+import { AuthNav } from "@/components/auth/auth-nav";
 import { Logo } from "@/components/brand/logo";
 
 const links = [
@@ -14,23 +15,26 @@ export function SiteHeader() {
       <div className="page-shell flex h-16 items-center justify-between gap-4">
         <Logo />
 
-        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted transition-colors hover:text-ink"
-              {...(link.href.startsWith("http")
-                ? { target: "_blank", rel: "noreferrer" }
-                : {})}
-            >
-              {link.label}
-              {link.href.startsWith("http") ? (
-                <ArrowUpRight aria-hidden="true" className="size-3.5" />
-              ) : null}
-            </a>
-          ))}
-        </nav>
+        <div className="hidden items-center gap-6 md:flex">
+          <nav aria-label="Primary" className="flex items-center gap-7">
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted transition-colors hover:text-ink"
+                {...(link.href.startsWith("http")
+                  ? { target: "_blank", rel: "noreferrer" }
+                  : {})}
+              >
+                {link.label}
+                {link.href.startsWith("http") ? (
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                ) : null}
+              </a>
+            ))}
+          </nav>
+          <AuthNav />
+        </div>
 
         <details className="group md:hidden">
           <summary
@@ -55,6 +59,9 @@ export function SiteHeader() {
                 {link.label}
               </a>
             ))}
+            <div className="border-t border-line px-3 pt-2">
+              <AuthNav />
+            </div>
           </nav>
         </details>
       </div>
