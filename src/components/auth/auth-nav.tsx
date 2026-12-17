@@ -3,7 +3,14 @@
 import Link from "next/link";
 
 import { useSession } from "@/components/auth/session-provider";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+const ROLE_BADGE_VARIANT: Record<"admin" | "seller" | "buyer", "default" | "warning" | "success"> = {
+  admin: "default",
+  seller: "warning",
+  buyer: "success",
+};
 
 export function AuthNav() {
   const { user, loading, signOut } = useSession();
@@ -22,9 +29,17 @@ export function AuthNav() {
 
   return (
     <div className="flex items-center gap-3">
+      <Badge variant={ROLE_BADGE_VARIANT[user.role]} className="text-[10px] uppercase tracking-wider">
+        {user.role}
+      </Badge>
       <Link href="/account" className="inline-flex min-h-11 items-center text-sm font-medium text-ink">
         {user.name}
       </Link>
+      {user.role === "admin" && (
+        <Link href="/admin/users" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
+          User management
+        </Link>
+      )}
       <Button type="button" variant="ghost" size="sm" onClick={() => void signOut()}>
         Sign out
       </Button>
