@@ -1,4 +1,4 @@
-import { tokenStore } from "@/lib/session";
+import { apiFetch, tokenStore } from "@/lib/session";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -205,4 +205,67 @@ export async function fetchPublicProduct(idOrSlug: string): Promise<PublicProduc
   if (!response.ok) return null;
   const data = (await response.json()) as { product: PublicProductDto };
   return data.product;
+}
+
+// ============================================================================
+// Wishlist Types & API
+// ============================================================================
+
+export type WishlistItemDto = {
+  productId: string;
+  addedAt: string;
+  product: PublicProductDto;
+};
+
+export type WishlistListResponse = {
+  items: WishlistItemDto[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+export type WishlistCheckResponse = {
+  inWishlist: boolean;
+  productId: string;
+  addedAt?: string;
+};
+
+export async function fetchWishlist(page = 1, limit = 20): Promise<WishlistListResponse> {
+  const response = await apiFetch(`/api/buyer/wishlist?page=${page}&limit=${limit}`);
+  if (!response.ok) {
+    return { items: [], total: 0, page, limit };
+  }
+  return (await response.json()) as WishlistListResponse;
+}
+
+export async function addToWishlist(productId: string): Promise<{ item: WishlistItemDto } | { error: string }> {
+  const response = await apiFetch("/api/buyer/wishlist", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ productId }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    return { error: data?.error ?? "Could not add to wishlist." };
+  }
+  return { item: data.item };
+}
+
+export async function removeFromWishlist(productId: string): Promise<{ removed: boolean; productId: string } | { error: string }> {
+  const response = await apiFetch(`/api/buyer/wishlist/${encodeURIComponent(productId)}`, {
+    method: "DELETE",
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    return { error: data?.error ?? "Could not remove from wishlist." };
+  }
+  return data as { removed: boolean; productId: string };
+}
+
+export async function checkWishlist(productId: string): Promise<WishlistCheckResponse> {
+  const response = await apiFetch(`/api/buyer/wishlist/check/${encodeURIComponent(productId)}`);
+  if (!response.ok) {
+    return { inWishlist: false, productId };
+  }
+  return (await response.json()) as WishlistCheckResponse;
 }

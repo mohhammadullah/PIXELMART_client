@@ -6,7 +6,9 @@ test.setTimeout(90000);
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "admin@pixelmart.test";
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? "AdminPass123!";
 
-function uniqueEmail(prefix: string, testInfo: { title: string; workerIndex: number }) {
+import type { TestInfo } from "@playwright/test";
+
+function uniqueEmail(prefix: string, testInfo: TestInfo) {
   const rand = Math.floor(Math.random() * 1_000_000);
   const safe = testInfo.title.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24);
   return `${prefix}_${Date.now()}_${rand}_w${testInfo.workerIndex}_${safe}@example.test`;
@@ -36,7 +38,7 @@ async function signOut(page: Page) {
 
 async function promoteToApprovedSeller(
   page: Page,
-  testInfo: { title: string; workerIndex: number },
+  testInfo: TestInfo,
   prefix: string,
 ) {
   const email = uniqueEmail(prefix, testInfo);
@@ -135,8 +137,8 @@ async function createApprovedProduct(
 }
 
 test.describe("Phase 6: Search, Filter, Sort & Pagination", () => {
-  test("search matches products by title, tags, and summary", async ({ page }) => {
-    const { businessName } = await promoteToApprovedSeller(page, test.info, "p6search");
+  test("search matches products by title, tags, and summary", async ({ page }, testInfo) => {
+    const { businessName } = await promoteToApprovedSeller(page, testInfo, "p6search");
 
     await createApprovedProduct(page, {
       title: "Iconic Vector Pack",
@@ -174,8 +176,8 @@ test.describe("Phase 6: Search, Filter, Sort & Pagination", () => {
     await expect(page.getByText("No products found")).toBeVisible();
   });
 
-  test("category filter narrows results to selected category", async ({ page }) => {
-    await promoteToApprovedSeller(page, test.info, "p6cat");
+  test("category filter narrows results to selected category", async ({ page }, testInfo) => {
+    await promoteToApprovedSeller(page, testInfo, "p6cat");
 
     await createApprovedProduct(page, {
       title: "UI Kit One",
@@ -209,8 +211,8 @@ test.describe("Phase 6: Search, Filter, Sort & Pagination", () => {
     await expect(page.getByRole("link", { name: "Font Set One" })).toBeVisible();
   });
 
-  test("price range filter filters by min and max price", async ({ page }) => {
-    await promoteToApprovedSeller(page, test.info, "p6price");
+  test("price range filter filters by min and max price", async ({ page }, testInfo) => {
+    await promoteToApprovedSeller(page, testInfo, "p6price");
 
     await createApprovedProduct(page, { title: "Budget Sticker", priceUsd: "5.00", tags: "sticker" });
     await createApprovedProduct(page, { title: "Mid Pack", priceUsd: "25.00", tags: "pack" });
@@ -245,8 +247,8 @@ test.describe("Phase 6: Search, Filter, Sort & Pagination", () => {
     await expect(page.getByRole("link", { name: "Premium Kit" })).toBeVisible();
   });
 
-  test("sort orders products correctly", async ({ page }) => {
-    await promoteToApprovedSeller(page, test.info, "p6sort");
+  test("sort orders products correctly", async ({ page }, testInfo) => {
+    await promoteToApprovedSeller(page, testInfo, "p6sort");
 
     await createApprovedProduct(page, { title: "Cheap Item", priceUsd: "5.00", tags: "a" });
     await createApprovedProduct(page, { title: "Mid Item", priceUsd: "25.00", tags: "b" });
@@ -283,8 +285,8 @@ test.describe("Phase 6: Search, Filter, Sort & Pagination", () => {
     expect(priceyIndexDesc).toBeLessThan(midIndexDesc);
   });
 
-  test("pagination splits results across pages", async ({ page }) => {
-    await promoteToApprovedSeller(page, test.info, "p6page");
+  test("pagination splits results across pages", async ({ page }, testInfo) => {
+    await promoteToApprovedSeller(page, testInfo, "p6page");
 
     // Create 7 products
     for (let i = 1; i <= 7; i++) {
@@ -315,8 +317,8 @@ test.describe("Phase 6: Search, Filter, Sort & Pagination", () => {
     await expect(page.getByText("Page 3 of 3")).toBeVisible();
   });
 
-  test("empty state and security boundaries", async ({ page }) => {
-    await promoteToApprovedSeller(page, test.info, "p6empty");
+  test("empty state and security boundaries", async ({ page }, testInfo) => {
+    await promoteToApprovedSeller(page, testInfo, "p6empty");
 
     await page.goto("/explore");
 
