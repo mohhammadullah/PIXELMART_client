@@ -2,34 +2,60 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { Search } from "lucide-react";
 
 import { ProductCard } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   type CategoryDto,
   type PublicProductDto,
+  type PublicProductListParams,
   fetchCategories,
   fetchPublicProducts,
 } from "@/lib/products";
+
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest" },
+  { value: "price-asc", label: "Price: Low to High" },
+  { value: "price-desc", label: "Price: High to Low" },
+] as const;
+
+const LIMIT_OPTIONS = [12, 24, 48] as const;
 
 export default function ExplorePage() {
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [products, setProducts] = useState<PublicProductDto[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [limit] = useState(12);
+  const [limit, setLimit] = useState(12);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [minPrice, setMinPrice] = useState<number | "" | null>(null);
+  const [maxPrice, setMaxPrice] = useState<number | "" | null>(null);
+  const [sort, setSort] = useState<"newest" | "price-asc" | "price-desc">("newest");
+  const [showFilters, setShowFilters] = useState(false);
 
   const [reloadNonce, setReloadNonce] = useState(0);
+
+  const buildParams = useCallback((): PublicProductListParams => {
+    const params: PublicProductListParams = { sort, page, limit };
+    if (selectedCategory) params.category = selectedCategory;
+    if (searchQuery) params.search = searchQuery;
+    if (minPrice !== null && minPrice !== "") params.minPrice = Number(minPrice);
+    if (maxPrice !== null && maxPrice !== "") params.maxPrice = Number(maxPrice);
+    return params;
+  }, [selectedCategory, searchQuery, minPrice, maxPrice, sort, page, limit]);
 
   const load = useCallback(async () => {
     const [cats, catalog] = await Promise.all([
       fetchCategories(),
-      fetchPublicProducts({ page, limit }),
+      fetchPublicProducts(buildParams()),
     ]);
     return { cats, catalog };
-  }, [page, limit]);
+  }, [buildParams]);
 
   useEffect(() => {
     let active = true;
@@ -55,6 +81,23 @@ export default function ExplorePage() {
 
   const pages = Math.max(1, Math.ceil(total / limit));
 
+  const hasActiveFilters = selectedCategory || searchQuery || minPrice !== null && minPrice !== "" || maxPrice !== null && maxPrice !== "";
+
+  const clearFilters = () => {
+    setSelectedCategory(null);
+    setSearchQuery("");
+    setMinPrice(null);
+    setMaxPrice(null);
+    setSort("newest");
+    setPage(1);
+    setReloadNonce(n => n + 1);
+  };
+
+  const handleCategoryClick = (categorySlug: string | null) => {
+    setSelectedCategory(categorySlug);
+    setPage(1);
+  };
+
   return (
     <div className="page-shell py-16">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-8">
@@ -71,19 +114,162 @@ export default function ExplorePage() {
         </p>
       </div>
 
-      {categories.length > 0 ? (
+      {/* Search Bar */}
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" aria-hidden="true" />
+          <Input
+            type="search"
+            placeholder="Search products..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                setPage(1);
+                setReloadNonce(n => n + 1);
+              }
+            }}
+            className="pl-10"
+            aria-label="Search products"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant={showFilters ? "default" : "outline"}
+            size="sm"
+            onClick={() => setShowFilters(!showFilters)}
+            aria-expanded={showFilters}
+            aria-controls="filters-panel"
+          >
+            Filters
+          </Button>
+
+          <select
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value as "newest" | "price-asc" | "price-desc");
+              setPage(1);
+              setReloadNonce(n => n + 1);
+            }}
+            className="h-10 rounded-md border border-input bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+            aria-label="Sort by"
+          >
+            {SORT_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={limit}
+            onChange={(e) => {
+              setLimit(Number(e.target.value));
+              setPage(1);
+              setReloadNonce(n => n + 1);
+            }}
+            className="h-10 rounded-md border border-input bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+            aria-label="Results per page"
+          >
+            {LIMIT_OPTIONS.map((l) => (
+              <option key={l} value={l}>
+                {l} per page
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Filters Panel */}
+      <div
+        id="filters-panel"
+        className={`mt-4 transition-all duration-200 ${showFilters ? "block" : "hidden"}`}
+        aria-hidden={!showFilters}
+      >
+        <div className="rounded-xl border border-line bg-surface p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <h2 className="font-display text-lg text-ink">Filters</h2>
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
+                Clear all
+              </Button>
+            )}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Category Filter */}
+            <div className="space-y-2">
+              <label htmlFor="category-filter" className="text-sm font-medium text-ink">
+                Category
+              </label>
+              <select
+                id="category-filter"
+                value={selectedCategory ?? ""}
+                onChange={(e) => handleCategoryClick(e.target.value || null)}
+                className="h-10 w-full rounded-md border border-input bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              >
+                <option value="">All categories</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.slug}>
+                    {category.name} ({category.productCount})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Price Range */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-ink">Price range</label>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  placeholder="Min"
+                  value={minPrice === null ? "" : minPrice}
+                  onChange={(e) => setMinPrice(e.target.value === "" ? null : e.target.valueAsNumber)}
+                  min={0}
+                  step={1}
+                  className="w-24"
+                  aria-label="Minimum price in dollars"
+                />
+                <span className="text-muted-foreground">–</span>
+                <Input
+                  type="number"
+                  placeholder="Max"
+                  value={maxPrice === null ? "" : maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value === "" ? null : e.target.valueAsNumber)}
+                  min={0}
+                  step={1}
+                  className="w-24"
+                  aria-label="Maximum price in dollars"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {categories.length > 0 && !showFilters ? (
         <nav aria-label="Categories" className="mt-6 flex flex-wrap gap-2">
           <Link
             href="/explore"
-            className="inline-flex min-h-11 items-center rounded-full border border-ink bg-ink px-4 text-sm font-medium text-surface"
+            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors ${
+              !selectedCategory
+                ? "border-ink bg-ink text-surface"
+                : "border-line bg-surface text-ink hover:border-ink/40"
+            }`}
           >
             All categories
           </Link>
           {categories.map((category) => (
             <Link
               key={category.id}
-              href={`/categories/${category.slug}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-ink/40"
+              href={`/explore?category=${category.slug}`}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors ${
+                selectedCategory === category.slug
+                  ? "border-ink bg-ink text-surface"
+                  : "border-line bg-surface text-ink hover:border-ink/40"
+              }`}
             >
               <span>{category.name}</span>
               <span className="font-mono text-xs text-muted-foreground">
@@ -118,19 +304,22 @@ export default function ExplorePage() {
         </div>
       ) : products.length === 0 ? (
         <div className="mt-10 rounded-xl border border-line bg-surface p-10 text-center">
-          <h2 className="font-display text-xl text-ink">No published products yet</h2>
+          <h2 className="font-display text-xl text-ink">No products found</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            Approved digital products appear here once sellers submit listings and an admin
-            approves them.
+            {hasActiveFilters
+              ? "Try adjusting your filters or search terms to find what you're looking for."
+              : "Approved digital products appear here once sellers submit listings and an admin approves them."}
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button asChild variant="outline">
-              <Link href="/seller/apply">Become a seller</Link>
-            </Button>
-            <Button asChild variant="ghost">
-              <Link href="/">Back home</Link>
-            </Button>
-          </div>
+          {!hasActiveFilters && (
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Button asChild variant="outline">
+                <Link href="/seller/apply">Become a seller</Link>
+              </Button>
+              <Button asChild variant="ghost">
+                <Link href="/">Back home</Link>
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <>
@@ -143,7 +332,7 @@ export default function ExplorePage() {
           {pages > 1 ? (
             <div className="mt-10 flex items-center justify-between border-t border-line pt-6">
               <p className="text-xs text-muted-foreground">
-                Page {page} of {pages}
+                Page {page} of {pages} · {total} product{total === 1 ? "" : "s"}
               </p>
               <div className="flex items-center gap-2">
                 <Button

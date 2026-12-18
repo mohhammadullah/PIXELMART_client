@@ -125,13 +125,29 @@ export async function fetchCategories(): Promise<CategoryDto[]> {
   return data.categories;
 }
 
-export async function fetchPublicProducts(params?: {
+export type PublicProductListParams = {
   category?: string;
+  search?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: "newest" | "price-asc" | "price-desc";
   page?: number;
   limit?: number;
-}): Promise<{ products: PublicProductDto[]; total: number; page: number; limit: number }> {
+};
+
+export async function fetchPublicProducts(params?: PublicProductListParams): Promise<{
+  products: PublicProductDto[];
+  total: number;
+  page: number;
+  limit: number;
+  category?: CategoryDto | null;
+}> {
   const qs = new URLSearchParams();
   if (params?.category) qs.set("category", params.category);
+  if (params?.search) qs.set("search", params.search);
+  if (params?.minPrice !== undefined) qs.set("minPrice", String(params.minPrice));
+  if (params?.maxPrice !== undefined) qs.set("maxPrice", String(params.maxPrice));
+  if (params?.sort) qs.set("sort", params.sort);
   if (params?.page) qs.set("page", String(params.page));
   if (params?.limit) qs.set("limit", String(params.limit));
 
@@ -140,13 +156,14 @@ export async function fetchPublicProducts(params?: {
     headers: { Accept: "application/json" },
   });
   if (!response.ok) {
-    return { products: [], total: 0, page: 1, limit: params?.limit ?? 12 };
+    return { products: [], total: 0, page: 1, limit: params?.limit ?? 12, category: null };
   }
   return (await response.json()) as {
     products: PublicProductDto[];
     total: number;
     page: number;
     limit: number;
+    category?: CategoryDto | null;
   };
 }
 
