@@ -1,0 +1,225 @@
+"use client";
+
+import { use, useEffect, useState } from "react";
+import Link from "next/link";
+import { Check } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  API_URL,
+  type PublicProductDto,
+  fetchPublicProduct,
+  formatBytes,
+  formatMimeLabel,
+  formatPriceCents,
+} from "@/lib/products";
+
+export default function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = use(params);
+  const [product, setProduct] = useState<PublicProductDto | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    void fetchPublicProduct(slug).then((data) => {
+      if (!active) return;
+      setProduct(data);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="page-shell py-16">
+        <div className="h-5 w-32 animate-pulse rounded bg-muted-surface" />
+        <div className="mt-6 grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="aspect-[4/3] animate-pulse rounded-xl bg-muted-surface" />
+          <div className="h-72 animate-pulse rounded-xl bg-muted-surface" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="page-shell py-16">
+        <p className="eyebrow">Product</p>
+        <h1 className="mt-3 text-title">Product not found</h1>
+        <p className="mt-3 max-w-prose text-sm text-muted-foreground">
+          This listing does not exist or has not been approved for public discovery yet.
+        </p>
+        <div className="mt-6">
+          <Button asChild variant="outline">
+            <Link href="/explore">Back to explore</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const previewSrc = product.previewUrl ? `${API_URL}${product.previewUrl}` : null;
+
+  return (
+    <div className="page-shell py-16">
+      <div className="mb-6 flex flex-wrap items-center gap-3 text-sm">
+        <Link
+          href="/explore"
+          className="inline-flex min-h-11 items-center font-medium text-primary"
+        >
+          ← Explore
+        </Link>
+        {product.category ? (
+          <>
+            <span className="text-muted-foreground">/</span>
+            <Link
+              href={`/categories/${product.category.slug}`}
+              className="inline-flex min-h-11 items-center text-muted-foreground hover:text-ink"
+            >
+              {product.category.name}
+            </Link>
+          </>
+        ) : null}
+      </div>
+
+      <div className="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
+        <div className="flex flex-col gap-8">
+          <div className="aspect-[4/3] overflow-hidden rounded-xl border border-line bg-muted-surface">
+            {previewSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={previewSrc}
+                alt={product.title}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full flex-col justify-between p-8">
+                <div className="grid grid-cols-4 gap-2" aria-hidden="true">
+                  <span className="h-2.5 rounded-sm bg-primary/30" />
+                  <span className="h-2.5 rounded-sm bg-line" />
+                  <span className="h-2.5 rounded-sm bg-mint/40" />
+                  <span className="h-2.5 rounded-sm bg-line" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">
+                    {product.category?.name ?? "Digital product"}
+                  </p>
+                  <p className="mt-2 font-display text-2xl text-ink">{product.title}</p>
+                </div>
+                <p className="font-mono text-xs text-muted-foreground">
+                  {formatMimeLabel(product.fileInfo?.mimeType)}
+                  {product.fileInfo ? ` · ${formatBytes(product.fileInfo.sizeBytes)}` : ""}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <section aria-labelledby="about-heading" className="border-t border-line pt-8">
+            <h2 id="about-heading" className="text-xl">
+              About this release
+            </h2>
+            <p className="measure mt-4 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+              {product.description}
+            </p>
+          </section>
+
+          <section aria-labelledby="included-heading" className="border-t border-line pt-8">
+            <h2 id="included-heading" className="text-xl">
+              What&apos;s included
+            </h2>
+            <ul className="mt-4 flex flex-col gap-2.5 text-sm text-ink">
+              {product.whatsIncluded.map((item, idx) => (
+                <li key={`${item}-${idx}`} className="flex items-start gap-2.5">
+                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-mint" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {product.tags.length > 0 ? (
+            <section aria-labelledby="tags-heading" className="border-t border-line pt-8">
+              <h2 id="tags-heading" className="text-sm font-medium text-muted-foreground">
+                Tags
+              </h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {product.tags.map((tag) => (
+                  <Badge key={tag} variant="outline">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+
+        <Card className="lg:sticky lg:top-24">
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {product.category ? (
+                <Badge variant="default">{product.category.name}</Badge>
+              ) : null}
+              <Badge variant="success">Approved release</Badge>
+            </div>
+            <h1 className="mt-3 text-title">{product.title}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{product.summary}</p>
+          </CardHeader>
+
+          <CardContent className="flex flex-col gap-6">
+            <div className="border-y border-line py-4">
+              <p className="text-xs text-muted-foreground">Price</p>
+              <p className="mt-1 font-mono text-3xl font-semibold tabular-nums text-ink">
+                {formatPriceCents(product.priceCents)}
+              </p>
+            </div>
+
+            <dl className="flex flex-col gap-3 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Seller</dt>
+                <dd className="font-medium text-ink">
+                  {product.seller?.storeName ?? "Independent maker"}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Format</dt>
+                <dd className="font-mono text-ink">
+                  {formatMimeLabel(product.fileInfo?.mimeType)}
+                </dd>
+              </div>
+              {product.fileInfo ? (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">File size</dt>
+                  <dd className="font-mono text-ink">{formatBytes(product.fileInfo.sizeBytes)}</dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Reviews</dt>
+                <dd className="text-ink">
+                  {product.ratingCount > 0
+                    ? `${product.ratingAvg.toFixed(1)} (${product.ratingCount})`
+                    : "No reviews yet"}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="rounded-lg border border-line bg-muted-surface/60 p-4 text-xs text-muted-foreground">
+              <CardTitle className="text-sm text-ink">Digital delivery</CardTitle>
+              <p className="mt-1.5">
+                Deliverable files are held privately until purchase. Checkout and signed
+                downloads open in a later milestone.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/logo";
 
 const links = [
   { label: "Overview", href: "/" },
+  { label: "Explore", href: "/explore" },
   { label: "Design system", href: "/design-system" },
   { label: "Repository", href: "https://github.com/mohhammadullah/PIXELMART_client" },
 ];

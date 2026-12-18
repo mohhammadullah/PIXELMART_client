@@ -50,6 +50,9 @@ export function AuthNav() {
           <Link href="/admin/applications" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
             Applications
           </Link>
+          <Link href="/admin/products" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
+            Products
+          </Link>
           <Link href="/admin/users" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
             User management
           </Link>

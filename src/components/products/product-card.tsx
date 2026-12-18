@@ -1,0 +1,90 @@
+import Link from "next/link";
+
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import {
+  API_URL,
+  type PublicProductDto,
+  formatBytes,
+  formatMimeLabel,
+  formatPriceCents,
+} from "@/lib/products";
+
+export function ProductCard({ product }: { product: PublicProductDto }) {
+  const previewSrc = product.previewUrl ? `${API_URL}${product.previewUrl}` : null;
+
+  return (
+    <Card className="group flex h-full flex-col overflow-hidden transition-colors hover:border-ink/30">
+      <Link
+        href={`/products/${product.slug}`}
+        className="block aspect-[4/3] w-full overflow-hidden border-b border-line bg-muted-surface focus-visible:outline-offset-[-2px]"
+      >
+        {previewSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={previewSrc}
+            alt={product.title}
+            className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-95"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col justify-between p-5">
+            <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
+              <span className="h-2 rounded-sm bg-primary/30" />
+              <span className="h-2 rounded-sm bg-line" />
+              <span className="h-2 rounded-sm bg-mint/40" />
+              <span className="h-2 rounded-sm bg-line" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">
+                {product.category?.name ?? "Digital product"}
+              </p>
+              <p className="mt-1 font-display text-lg text-ink line-clamp-2">
+                {product.title}
+              </p>
+            </div>
+            <p className="font-mono text-xs text-muted-foreground">
+              {formatMimeLabel(product.fileInfo?.mimeType)}
+              {product.fileInfo ? ` · ${formatBytes(product.fileInfo.sizeBytes)}` : ""}
+            </p>
+          </div>
+        )}
+      </Link>
+
+      <CardHeader className="pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {product.category ? (
+            <Link
+              href={`/categories/${product.category.slug}`}
+              className="inline-flex min-h-7 items-center"
+            >
+              <Badge variant="outline">{product.category.name}</Badge>
+            </Link>
+          ) : (
+            <Badge variant="outline">Digital craft</Badge>
+          )}
+          <span className="font-mono text-sm font-semibold tabular-nums text-ink">
+            {formatPriceCents(product.priceCents)}
+          </span>
+        </div>
+        <h2 className="mt-2 font-display text-lg leading-snug text-ink">
+          <Link href={`/products/${product.slug}`} className="hover:text-primary">
+            {product.title}
+          </Link>
+        </h2>
+      </CardHeader>
+
+      <CardContent className="flex-1 pb-4">
+        <p className="text-sm text-muted-foreground line-clamp-2">{product.summary}</p>
+      </CardContent>
+
+      <CardFooter className="border-t border-line pt-3 pb-4 text-xs text-muted-foreground">
+        <div className="flex w-full items-center justify-between gap-3">
+          <span className="truncate">by {product.seller?.storeName ?? "Independent maker"}</span>
+          <span className="shrink-0 font-mono">
+            {formatMimeLabel(product.fileInfo?.mimeType)}
+          </span>
+        </div>
+      </CardFooter>
+    </Card>
+  );
+}

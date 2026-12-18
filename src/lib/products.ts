@@ -1,0 +1,191 @@
+import { tokenStore } from "@/lib/session";
+
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+
+export type ProductStatus = "draft" | "pending" | "approved" | "rejected";
+
+export type CategoryDto = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  productCount: number;
+};
+
+export type UploadedFileDto = {
+  id: string;
+  purpose: "asset" | "preview";
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  checksumSha256: string;
+  createdAt: string;
+};
+
+export type PublicProductDto = {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  description: string;
+  whatsIncluded: string[];
+  category: { id: string; name: string; slug: string } | null;
+  tags: string[];
+  priceCents: number;
+  currency: "usd";
+  seller: { id: string; name: string; storeName: string } | null;
+  status: ProductStatus;
+  fileInfo: { mimeType: string; sizeBytes: number } | null;
+  hasPreviewImage: boolean;
+  previewUrl: string | null;
+  ratingAvg: number;
+  ratingCount: number;
+  salesCount: number;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type SellerProductDto = PublicProductDto & {
+  fileId: string;
+  previewFileId: string | null;
+  sellerPreviewUrl: string | null;
+  file: { id: string; originalName: string; mimeType: string; sizeBytes: number } | null;
+  moderationReason: string | null;
+  moderatedBy: string | null;
+  moderatedAt: string | null;
+};
+
+export function formatPriceCents(priceCents: number): string {
+  if (priceCents === 0) return "Free";
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(priceCents / 100);
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function formatMimeLabel(mimeType: string | undefined): string {
+  if (!mimeType) return "Digital file";
+  const map: Record<string, string> = {
+    "application/zip": "ZIP",
+    "application/pdf": "PDF",
+    "application/json": "JSON",
+    "text/markdown": "Markdown",
+    "text/plain": "Text",
+    "image/png": "PNG",
+    "image/jpeg": "JPEG",
+    "image/webp": "WebP",
+    "image/svg+xml": "SVG",
+    "font/woff2": "WOFF2",
+    "font/ttf": "TTF",
+    "font/otf": "OTF",
+  };
+  return map[mimeType] ?? "Digital file";
+}
+
+export async function uploadSellerFile(
+  file: File,
+  purpose: "asset" | "preview",
+): Promise<{ file?: UploadedFileDto; error?: string }> {
+  const form = new FormData();
+  form.append("purpose", purpose);
+  form.append("file", file);
+
+  const headers = new Headers();
+  const token = tokenStore.get();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
+  const response = await fetch(`${API_URL}/api/seller/files`, {
+    method: "POST",
+    headers,
+    body: form,
+    credentials: "include",
+  });
+
+  const data = (await response.json()) as { file?: UploadedFileDto; error?: string };
+  if (!response.ok || !data.file) {
+    return { error: data.error ?? "File upload failed." };
+  }
+  return { file: data.file };
+}
+
+export async function fetchCategories(): Promise<CategoryDto[]> {
+  const response = await fetch(`${API_URL}/api/categories`, {
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) return [];
+  const data = (await response.json()) as { categories: CategoryDto[] };
+  return data.categories;
+}
+
+export async function fetchPublicProducts(params?: {
+  category?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{ products: PublicProductDto[]; total: number; page: number; limit: number }> {
+  const qs = new URLSearchParams();
+  if (params?.category) qs.set("category", params.category);
+  if (params?.page) qs.set("page", String(params.page));
+  if (params?.limit) qs.set("limit", String(params.limit));
+
+  const response = await fetch(`${API_URL}/api/products?${qs.toString()}`, {
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    return { products: [], total: 0, page: 1, limit: params?.limit ?? 12 };
+  }
+  return (await response.json()) as {
+    products: PublicProductDto[];
+    total: number;
+    page: number;
+    limit: number;
+  };
+}
+
+export async function fetchCategoryProducts(
+  slug: string,
+  page = 1,
+  limit = 12,
+): Promise<{
+  category: CategoryDto | null;
+  products: PublicProductDto[];
+  total: number;
+  page: number;
+  limit: number;
+}> {
+  const response = await fetch(
+    `${API_URL}/api/categories/${encodeURIComponent(slug)}?page=${page}&limit=${limit}`,
+    {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    },
+  );
+  if (!response.ok) {
+    return { category: null, products: [], total: 0, page, limit };
+  }
+  return (await response.json()) as {
+    category: CategoryDto;
+    products: PublicProductDto[];
+    total: number;
+    page: number;
+    limit: number;
+  };
+}
+
+export async function fetchPublicProduct(idOrSlug: string): Promise<PublicProductDto | null> {
+  const response = await fetch(`${API_URL}/api/products/${encodeURIComponent(idOrSlug)}`, {
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) return null;
+  const data = (await response.json()) as { product: PublicProductDto };
+  return data.product;
+}
