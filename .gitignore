@@ -35,3 +35,7 @@ next-env.d.ts
 
 # unslop working data
 .unslop-anything/wiring.json
+
+# playwright e2e artifacts
+/playwright-report/
+/test-results/
