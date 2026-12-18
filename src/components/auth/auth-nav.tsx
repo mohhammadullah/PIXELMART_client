@@ -35,10 +35,25 @@ export function AuthNav() {
       <Link href="/account" className="inline-flex min-h-11 items-center text-sm font-medium text-ink">
         {user.name}
       </Link>
-      {user.role === "admin" && (
-        <Link href="/admin/users" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
-          User management
+      {user.role === "buyer" && (
+        <Link href="/seller/apply" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
+          Become a seller
         </Link>
+      )}
+      {user.role === "seller" && (
+        <Link href="/seller" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
+          Seller workspace
+        </Link>
+      )}
+      {user.role === "admin" && (
+        <>
+          <Link href="/admin/applications" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
+            Applications
+          </Link>
+          <Link href="/admin/users" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
+            User management
+          </Link>
+        </>
       )}
       <Button type="button" variant="ghost" size="sm" onClick={() => void signOut()}>
         Sign out
