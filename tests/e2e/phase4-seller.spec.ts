@@ -256,4 +256,79 @@ test.describe("Phase 4: Seller Application & Workspace - Browser Tests", () => {
       await expect(page.locator('a[href="/seller"]:has-text("Open seller workspace")')).toBeVisible();
     });
   });
+
+  test.describe("Responsive layout (QA-08: no overflow at 360/768/1440)", () => {
+    const WIDTHS = [360, 768, 1440];
+
+    /** Assert the document does not scroll horizontally at the current viewport. */
+    async function expectNoHorizontalOverflow(page: Page, label: string) {
+      const m = await page.evaluate(() => ({
+        scrollW: document.documentElement.scrollWidth,
+        innerW: window.innerWidth,
+      }));
+      expect(
+        m.scrollW,
+        `${label}: document scrollWidth ${m.scrollW} exceeds viewport ${m.innerW}px`,
+      ).toBeLessThanOrEqual(m.innerW);
+    }
+
+    /** Resize through the QA-08 widths, asserting no overflow at each, then restore desktop. */
+    async function checkWidths(page: Page, label: string) {
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 900 });
+        await expectNoHorizontalOverflow(page, `${label}@${width}`);
+      }
+      await page.setViewportSize({ width: 1280, height: 900 });
+    }
+
+    test("phase 4 screens stay within the viewport at every width", async ({ page }, testInfo) => {
+      test.setTimeout(150000);
+
+      // Buyer: application form, then the pending status view after submitting.
+      const email = uniqueEmail("responsive", testInfo);
+      const businessName = `Responsive ${Date.now()}`;
+      await signUp(page, email, "Password123!", "Responsive Buyer");
+
+      await page.goto("/seller/apply");
+      await expect(page.locator("#businessName")).toBeVisible();
+      await checkWidths(page, "apply form");
+
+      // The collapsed mobile menu must not push the page wider when opened.
+      await page.setViewportSize({ width: 360, height: 900 });
+      await page.locator('summary[aria-label="Open navigation menu"]').click();
+      await expect(page.locator('nav[aria-label="Mobile"]')).toBeVisible();
+      await expectNoHorizontalOverflow(page, "apply form@360 with menu open");
+      await page.locator('summary[aria-label="Open navigation menu"]').click();
+      await page.setViewportSize({ width: 1280, height: 900 });
+
+      await page.fill("#businessName", businessName);
+      await page.fill("#businessDescription", "Responsive suite store: real overflow checks across widths.");
+      await page.click('button[type="submit"]');
+      await expect(page.locator("h1")).toContainText("Your application is under review");
+      await checkWidths(page, "pending view");
+
+      // Admin: the review queue, with a row expanded.
+      await signOut(page);
+      await signIn(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+      await page.goto("/admin/applications");
+      const row = page.locator("tbody tr").filter({ hasText: businessName }).first();
+      await expect(row).toBeVisible();
+      await checkWidths(page, "queue");
+
+      await row.getByRole("button", { name: "Review" }).click();
+      const detail = page.locator("tbody tr").filter({ has: page.locator('td[colspan="5"]') }).first();
+      await expect(detail).toBeVisible();
+      await checkWidths(page, "queue with review open");
+
+      // Seller: the workspace.
+      await detail.getByRole("button", { name: "Approve" }).click();
+      await expect(page.locator('p:has-text("Application approved.")')).toBeVisible();
+      await signOut(page);
+
+      await signIn(page, email, "Password123!");
+      await page.goto("/seller");
+      await expect(page.locator("h1")).toContainText(businessName);
+      await checkWidths(page, "workspace");
+    });
+  });
 });
