@@ -355,7 +355,7 @@ export default function SellerApplyPage() {
       </p>
 
       {message ? (
-        <p className="mt-6 max-w-xl rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground">
+        <p role="status" className="mt-6 max-w-xl rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground">
           {message}
         </p>
       ) : null}

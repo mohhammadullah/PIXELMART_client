@@ -15,7 +15,7 @@ export function SiteHeader() {
       <div className="page-shell flex h-16 items-center justify-between gap-4">
         <Logo />
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-6 lg:flex">
           <nav aria-label="Primary" className="flex items-center gap-7">
             {links.map((link) => (
               <a
@@ -36,7 +36,7 @@ export function SiteHeader() {
           <AuthNav />
         </div>
 
-        <details className="group md:hidden">
+        <details className="group lg:hidden">
           <summary
             aria-label="Open navigation menu"
             className="flex size-11 cursor-pointer list-none items-center justify-center rounded-md border border-line text-ink [&::-webkit-details-marker]:hidden"

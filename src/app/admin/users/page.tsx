@@ -117,7 +117,7 @@ export default function AdminUsersPage() {
             {total} user{total !== 1 ? "s" : ""} across {pages} page{pages !== 1 ? "s" : ""}.
           </p>
         </div>
-        <Link href="/account" className="inline-flex items-center gap-1 text-sm font-medium text-primary">
+        <Link href="/account" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
           ← Back to account
         </Link>
       </div>
@@ -128,7 +128,7 @@ export default function AdminUsersPage() {
         </p>
       ) : null}
       {message ? (
-        <p className="rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground mb-6">
+        <p role="status" className="rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground mb-6">
           {message}
         </p>
       ) : null}
@@ -147,83 +147,90 @@ export default function AdminUsersPage() {
               No users found.
             </div>
           ) : (
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="border-b border-line text-left text-xs font-medium text-muted-foreground">
-                  <th className="pb-3">Name</th>
-                  <th className="pb-3">Email</th>
-                  <th className="pb-3">Role</th>
-                  <th className="pb-3">Status</th>
-                  <th className="pb-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((user) => (
-                  <tr
-                    key={user.id}
-                    className="border-b border-line hover:bg-muted-surface transition-colors"
-                  >
-                    <td className="py-4 text-sm font-medium">{user.name}</td>
-                    <td className="py-4 text-sm text-muted-foreground">{user.email}</td>
-                    <td className="py-4 text-sm">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                          user.role === "admin"
-                            ? "bg-primary-soft text-primary"
-                            : user.role === "seller"
-                              ? "bg-amber/20 text-amber"
-                              : "bg-mint/15 text-mint"
-                        }`}
-                      >
-                        {user.role}
-                      </span>
-                    </td>
-                    <td className="py-4 text-sm">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                          user.status === "active"
-                            ? "bg-success/10 text-success"
-                            : "bg-destructive/10 text-destructive"
-                        }`}
-                      >
-                        {user.status}
-                      </span>
-                    </td>
-                    <td className="py-4 text-right">
-                      <div className="flex items-center gap-2 justify-end">
-                        <select
-                          value={user.role}
-                          disabled={saving.has(user.id)}
-                          onChange={(event) =>
-                            patchUser(user.id, "role", event.target.value)
-                          }
-                          className="h-8 w-20 rounded-md border border-input bg-surface px-2 py-1 text-xs text-ink disabled:opacity-50"
-                        >
-                          <option value="buyer">Buyer</option>
-                          <option value="seller">Seller</option>
-                          <option value="admin">Admin</option>
-                        </select>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={saving.has(user.id)}
-                          onClick={() =>
-                            patchUser(
-                              user.id,
-                              "status",
-                              user.status === "active" ? "blocked" : "active",
-                            )
-                          }
-                        >
-                          {user.status === "active" ? "Block" : "Unblock"}
-                        </Button>
-                      </div>
-                    </td>
+            <div
+              role="region"
+              aria-label="Users"
+              tabIndex={0}
+              className="overflow-x-auto"
+            >
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="border-b border-line text-left text-xs font-medium text-muted-foreground">
+                    <th className="pb-3">Name</th>
+                    <th className="pb-3">Email</th>
+                    <th className="pb-3">Role</th>
+                    <th className="pb-3">Status</th>
+                    <th className="pb-3 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {users.map((user) => (
+                    <tr
+                      key={user.id}
+                      className="border-b border-line hover:bg-muted-surface transition-colors"
+                    >
+                      <td className="py-4 text-sm font-medium">{user.name}</td>
+                      <td className="py-4 text-sm text-muted-foreground">{user.email}</td>
+                      <td className="py-4 text-sm">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                            user.role === "admin"
+                              ? "bg-primary-soft text-primary"
+                              : user.role === "seller"
+                                ? "bg-amber/20 text-amber"
+                                : "bg-mint/15 text-mint"
+                          }`}
+                        >
+                          {user.role}
+                        </span>
+                      </td>
+                      <td className="py-4 text-sm">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                            user.status === "active"
+                              ? "bg-success/10 text-success"
+                              : "bg-destructive/10 text-destructive"
+                          }`}
+                        >
+                          {user.status}
+                        </span>
+                      </td>
+                      <td className="py-4 text-right">
+                        <div className="flex items-center gap-2 justify-end">
+                          <select
+                            value={user.role}
+                            disabled={saving.has(user.id)}
+                            onChange={(event) =>
+                              patchUser(user.id, "role", event.target.value)
+                            }
+                            className="h-8 w-20 rounded-md border border-input bg-surface px-2 py-1 text-xs text-ink disabled:opacity-50"
+                          >
+                            <option value="buyer">Buyer</option>
+                            <option value="seller">Seller</option>
+                            <option value="admin">Admin</option>
+                          </select>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={saving.has(user.id)}
+                            onClick={() =>
+                              patchUser(
+                                user.id,
+                                "status",
+                                user.status === "active" ? "blocked" : "active",
+                              )
+                            }
+                          >
+                            {user.status === "active" ? "Block" : "Unblock"}
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </CardContent>
         {pages > 1 && (

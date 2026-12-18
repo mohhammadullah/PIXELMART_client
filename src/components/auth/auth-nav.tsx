@@ -28,8 +28,8 @@ export function AuthNav() {
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <Badge variant={ROLE_BADGE_VARIANT[user.role]} className="text-[10px] uppercase tracking-wider">
+    <div className="flex flex-wrap items-center gap-3">
+      <Badge variant={ROLE_BADGE_VARIANT[user.role]}>
         {user.role}
       </Badge>
       <Link href="/account" className="inline-flex min-h-11 items-center text-sm font-medium text-ink">

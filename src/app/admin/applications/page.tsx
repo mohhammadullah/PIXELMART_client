@@ -140,7 +140,7 @@ export default function AdminApplicationsPage() {
         </div>
         <Link
           href="/admin/users"
-          className="inline-flex items-center gap-1 text-sm font-medium text-primary"
+          className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary"
         >
           ← User management
         </Link>
@@ -155,7 +155,7 @@ export default function AdminApplicationsPage() {
         </p>
       ) : null}
       {message ? (
-        <p className="mb-6 max-w-2xl rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground">
+        <p role="status" className="mb-6 max-w-2xl rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground">
           {message}
         </p>
       ) : null}
@@ -190,129 +190,136 @@ export default function AdminApplicationsPage() {
               No applications match this filter.
             </div>
           ) : (
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-line text-left text-xs font-medium text-muted-foreground">
-                  <th className="pb-3">Business</th>
-                  <th className="pb-3">Applicant</th>
-                  <th className="pb-3">Status</th>
-                  <th className="pb-3">Submitted</th>
-                  <th className="pb-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {applications.map((application) => (
-                  <Fragment key={application.id}>
-                    <tr
-                      className="border-b border-line transition-colors hover:bg-muted-surface"
-                    >
-                      <td className="py-4 text-sm font-medium">{application.businessName}</td>
-                      <td className="py-4 text-sm text-muted-foreground">
-                        {application.applicantName ?? "—"}
-                        <span className="block text-xs">{application.applicantEmail ?? ""}</span>
-                      </td>
-                      <td className="py-4 text-sm">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[application.status]}`}
-                        >
-                          {application.status}
-                        </span>
-                      </td>
-                      <td className="py-4 text-sm text-muted-foreground">
-                        {formatDate(application.createdAt)}
-                      </td>
-                      <td className="py-4 text-right">
-                        <Button
-                          type="button"
-                          variant={reviewingId === application.id ? "default" : "outline"}
-                          size="sm"
-                          disabled={saving}
-                          onClick={() => {
-                            setReviewingId(
-                              reviewingId === application.id ? null : application.id,
-                            );
-                            setReviewReason("");
-                            setError(null);
-                          }}
-                        >
-                          {reviewingId === application.id ? "Close" : "Review"}
-                        </Button>
-                      </td>
-                    </tr>
-                    {reviewingId === application.id ? (
-                      <tr className="border-b border-line">
-                        <td colSpan={5} className="bg-muted-surface/60 px-4 py-5">
-                          <div className="flex flex-col gap-4">
-                            <div>
-                              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                                What they want to sell
-                              </p>
-                              <p className="mt-1 max-w-2xl text-sm whitespace-pre-wrap">
-                                {application.businessDescription}
-                              </p>
-                            </div>
-                            <div className="flex flex-col gap-2">
-                              <label
-                                htmlFor={`reason-${application.id}`}
-                                className="text-sm font-medium"
-                              >
-                                Reason{" "}
-                                <span className="font-normal text-muted-foreground">
-                                  (required to reject, optional to approve)
-                                </span>
-                              </label>
-                              <textarea
-                                id={`reason-${application.id}`}
-                                name="reason"
-                                rows={3}
-                                maxLength={500}
-                                value={reviewReason}
-                                onChange={(event) => setReviewReason(event.target.value)}
-                                disabled={saving}
-                                placeholder="Looks good — approved." 
-                                className="flex w-full max-w-2xl rounded-md border border-input bg-surface px-3 py-2 text-ink placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
-                              />
-                            </div>
-                            <div className="flex flex-wrap gap-3">
-                              <Button
-                                type="button"
-                                size="sm"
-                                disabled={saving}
-                                onClick={() => void decide(application.id, "approve")}
-                              >
-                                {saving ? "Saving…" : "Approve"}
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                size="sm"
-                                disabled={saving}
-                                onClick={() => void decide(application.id, "reject")}
-                              >
-                                {saving ? "Saving…" : "Reject"}
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                disabled={saving}
-                                onClick={() => {
-                                  setReviewingId(null);
-                                  setReviewReason("");
-                                  setError(null);
-                                }}
-                              >
-                                Cancel
-                              </Button>
-                            </div>
-                          </div>
+            <div
+              role="region"
+              aria-label="Seller applications"
+              tabIndex={0}
+              className="overflow-x-auto"
+            >
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-line text-left text-xs font-medium text-muted-foreground">
+                    <th className="pb-3">Business</th>
+                    <th className="pb-3">Applicant</th>
+                    <th className="pb-3">Status</th>
+                    <th className="pb-3">Submitted</th>
+                    <th className="pb-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {applications.map((application) => (
+                    <Fragment key={application.id}>
+                      <tr
+                        className="border-b border-line transition-colors hover:bg-muted-surface"
+                      >
+                        <td className="py-4 text-sm font-medium">{application.businessName}</td>
+                        <td className="py-4 text-sm text-muted-foreground">
+                          {application.applicantName ?? "—"}
+                          <span className="block text-xs">{application.applicantEmail ?? ""}</span>
+                        </td>
+                        <td className="py-4 text-sm">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[application.status]}`}
+                          >
+                            {application.status}
+                          </span>
+                        </td>
+                        <td className="py-4 text-sm text-muted-foreground">
+                          {formatDate(application.createdAt)}
+                        </td>
+                        <td className="py-4 text-right">
+                          <Button
+                            type="button"
+                            variant={reviewingId === application.id ? "default" : "outline"}
+                            size="sm"
+                            disabled={saving}
+                            onClick={() => {
+                              setReviewingId(
+                                reviewingId === application.id ? null : application.id,
+                              );
+                              setReviewReason("");
+                              setError(null);
+                            }}
+                          >
+                            {reviewingId === application.id ? "Close" : "Review"}
+                          </Button>
                         </td>
                       </tr>
-                    ) : null}
-                  </Fragment>
-                ))}
-              </tbody>
-            </table>
+                      {reviewingId === application.id ? (
+                        <tr className="border-b border-line">
+                          <td colSpan={5} className="bg-muted-surface/60 px-4 py-5">
+                            <div className="flex flex-col gap-4">
+                              <div>
+                                <p className="text-xs font-medium text-muted-foreground">
+                                  What they want to sell
+                                </p>
+                                <p className="mt-1 max-w-2xl text-sm whitespace-pre-wrap">
+                                  {application.businessDescription}
+                                </p>
+                              </div>
+                              <div className="flex flex-col gap-2">
+                                <label
+                                  htmlFor={`reason-${application.id}`}
+                                  className="text-sm font-medium"
+                                >
+                                  Reason{" "}
+                                  <span className="font-normal text-muted-foreground">
+                                    (required to reject, optional to approve)
+                                  </span>
+                                </label>
+                                <textarea
+                                  id={`reason-${application.id}`}
+                                  name="reason"
+                                  rows={3}
+                                  maxLength={500}
+                                  value={reviewReason}
+                                  onChange={(event) => setReviewReason(event.target.value)}
+                                  disabled={saving}
+                                  placeholder="Looks good — approved."
+                                  className="flex w-full max-w-2xl rounded-md border border-input bg-surface px-3 py-2 text-ink placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+                                />
+                              </div>
+                              <div className="flex flex-wrap gap-3">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  disabled={saving}
+                                  onClick={() => void decide(application.id, "approve")}
+                                >
+                                  {saving ? "Saving…" : "Approve"}
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="destructive"
+                                  size="sm"
+                                  disabled={saving}
+                                  onClick={() => void decide(application.id, "reject")}
+                                >
+                                  {saving ? "Saving…" : "Reject"}
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={saving}
+                                  onClick={() => {
+                                    setReviewingId(null);
+                                    setReviewReason("");
+                                    setError(null);
+                                  }}
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : null}
+                    </Fragment>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </CardContent>
         {pages > 1 && (

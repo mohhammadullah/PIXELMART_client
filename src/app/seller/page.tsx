@@ -159,7 +159,7 @@ export default function SellerWorkspacePage() {
             <dl className="flex flex-col gap-3 text-sm">
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Signed in as</dt>
-                <dd className="font-medium">{user.email}</dd>
+                <dd className="font-medium wrap-anywhere">{user.email}</dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Role</dt>

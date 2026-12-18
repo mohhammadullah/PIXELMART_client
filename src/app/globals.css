@@ -118,6 +118,10 @@
   --font-sans: var(--font-family-sans);
   --font-mono: var(--font-family-mono);
 
+  /* Type scale mirrors tokens.ts typeScale — one source of truth. */
+  --text-display: clamp(2.5rem, 5vw, 4rem);
+  --text-title: clamp(1.75rem, 3vw, 2.5rem);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

@@ -99,7 +99,7 @@ export default function AccountPage() {
         </div>
         <div className="flex justify-between gap-6 border-b border-line py-4">
           <dt className="text-sm text-muted-foreground">Email</dt>
-          <dd className="text-sm font-medium">{user.email}</dd>
+          <dd className="text-sm font-medium wrap-anywhere">{user.email}</dd>
         </div>
         <div className="flex justify-between gap-6 border-b border-line py-4">
           <dt className="text-sm text-muted-foreground">Role</dt>
@@ -139,7 +139,7 @@ export default function AccountPage() {
           </p>
         ) : null}
         {message ? (
-          <p className="rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground">
+          <p role="status" className="rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground">
             {message}
           </p>
         ) : null}
