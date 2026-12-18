@@ -190,6 +190,44 @@ test.describe("Phase 4: Seller Application & Workspace - Browser Tests", () => {
       await expect(page.getByRole("button", { name: "Apply again" })).toBeVisible();
     });
 
+    test("should let a rejected applicant re-apply and return to pending", async ({ page }, testInfo) => {
+      const { email, businessName } = await signUpAndApply(page, testInfo, "reapplyflow");
+      await signOut(page);
+
+      // Admin rejects the first application.
+      await signIn(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+      await page.goto("/admin/applications");
+      const row = page.locator("tbody tr").filter({ hasText: businessName }).first();
+      await expect(row).toBeVisible();
+      await row.getByRole("button", { name: "Review" }).click();
+      const detail = page.locator("tbody tr").filter({ has: page.locator('td[colspan="5"]') }).first();
+      await detail.locator("textarea").fill("Rejected by the phase 4 e2e suite.");
+      await detail.getByRole("button", { name: "Reject" }).click();
+      await expect(page.locator('p:has-text("Application rejected.")')).toBeVisible();
+      await signOut(page);
+
+      // The rejected applicant applies again with new details and lands back
+      // in the pending status view — decisions are final, re-application is
+      // the approved path after a rejection.
+      await signIn(page, email, "Password123!");
+      await page.goto("/seller/apply");
+      await page.getByRole("button", { name: "Apply again" }).click();
+      await expect(page.locator("h3").first()).toContainText("Application details");
+
+      const secondName = `${businessName} Reapplied`;
+      await page.fill("#businessName", secondName);
+      await page.fill(
+        "#businessDescription",
+        "Re-applied after rejection with a clearer description of the digital goods.",
+      );
+      await page.click('button[type="submit"]');
+
+      await expect(page.locator("h1")).toContainText("Your application is under review");
+      await expect(page.locator("h3").first()).toContainText(secondName);
+      await expect(page.locator("span:has-text('Pending review')").first()).toBeVisible();
+      await expect(page.getByRole("button", { name: "Edit application" })).toBeVisible();
+    });
+
     test("should filter the queue by status", async ({ page }, testInfo) => {
       const { businessName } = await signUpAndApply(page, testInfo, "filterflow");
       await signOut(page);
