@@ -29,7 +29,7 @@ type ListResponse = {
 };
 
 export default function AdminUsersPage() {
-  const { user } = useSession();
+  const { user, loading } = useSession();
   const router = useRouter();
 
   const [users, setUsers] = useState<UserRow[]>([]);
@@ -59,13 +59,16 @@ export default function AdminUsersPage() {
   }, [page, limit]);
 
   useEffect(() => {
+    // Wait for the session to resolve; redirecting on the initial null user
+    // would bounce admins to /account before their role is known.
+    if (loading) return;
     if (!user || user.role !== "admin") {
       router.replace("/account");
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadUsers();
-  }, [user, router, loadUsers]);
+  }, [loading, user, router, loadUsers]);
 
   async function patchUser(
     id: string,
