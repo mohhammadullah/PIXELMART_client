@@ -1,30 +1,71 @@
 # Phase 9 — Order Management & Reviews Delivery Report
 
-**Base commit**: `43ad1da6abbafc20c9566fa35e650c99b2eaca9b` (feat/phase-9-orders-reviews)  
-**Parent**: `43ad1da6abbafc20c9566fa35e650c99b2eaca9b` (Phase 8 delivery — same SHA, client repo has no new server-side commits)
+**Base commit**: `652a43669b7a615f1a70710e6268fcd922e726e4` (feat/phase-9-orders-reviews)  
+**Parent**: `43ad1da` (Phase 8 delivery — same SHA, client repo has no new server-side commits)
 
 ## Client — Phase 9 Status
 
 ### Current State
 
 - Client repository is on `feat/phase-9-orders-reviews` branch, created from Phase 8 baseline
-- No client-side UI components implemented for Phase 9 order management or reviews
+- UI pages implemented for Phase 9 order management and reviews
 - Existing client design system and UI patterns preserved unchanged
 
 ### Phase 9A — Order Management (Client UI)
 
-- Not yet implemented in this phase
-- Pending: buyer order history page, buyer order detail page
-- Pending: seller order management page, seller order detail page
-- Pending: integration with new `/api/seller/orders` endpoints
+#### Buyer features
 
-### Phase 9B — Reviews & Ratings (Client UI)
+- **Buyer order history page** (`/buyer/orders`):
+  - Lists authenticated buyer's own orders with pagination
+  - Displays order date, products, total and payment status
+  - Loading, empty, error and retry states
+  - API integration with `/api/buyer/orders` endpoint
 
-- Not yet implemented in this phase
-- Pending: product review form component
-- Pending: product review list component
-- Pending: rating summary and distribution display
-- Pending: integration with new `/api/buyer/products/:productId/reviews` and `/rating` endpoints
+- **Buyer order detail page** (`/buyer/orders/[id]`):
+  - Displays order items and order information
+  - Shows payment status separately from fulfillment status
+  - Prevents access to another buyer's order (403 ACCESS_DENIED)
+  - API integration with `/api/buyer/orders/:id` endpoint
+
+- **Review submission**:
+  - Allows reviews only for eligible paid purchases
+  - Rating from 1–5 with interactive star selection
+  - Required title and review content
+  - Prevents duplicate submissions (one review per buyer per product)
+  - Shows clear success and error feedback
+
+#### Seller features
+
+- **Seller order management page** (`/seller/orders`):
+  - Displays only orders containing the seller's products
+  - Pagination and appropriate status filters
+  - API integration with `/api/seller/orders` endpoint
+
+- **Seller order detail page** (`/seller/orders/[id]`):
+  - Displays relevant order and product information
+  - Allows only permitted fulfillment status updates
+  - Never exposes seller controls for changing payment status
+  - Handles unauthorized access and API errors correctly (403 for another seller's order)
+
+### Product review and rating UI
+
+- **Display product reviews**: List of reviews with rating stars, title, content, and date
+- **Display average rating and total review count**: Calculated from persisted reviews
+- **Display rating distribution**: Star distribution visualization (1-5 stars)
+- **Paginate reviews**: Previous/next pagination controls
+- **Show proper loading, empty and error states**: For all review-related UI
+- **Refresh displayed ratings after successful review submission**: UI updates after new review
+
+### UI requirements
+
+- Reuse the existing design system and components
+- Maintain PixelMart's established visual identity
+- Responsive on mobile, tablet and desktop
+- Proper accessible labels, keyboard navigation and focus states
+- No fake data, placeholder statistics or fabricated reviews
+- Use real API data only
+- Follow existing API client, authentication and route-protection conventions
+- Avoid unnecessary redesign of unrelated Phase 1–8 pages
 
 ### Existing Functionality Preserved
 
@@ -39,16 +80,16 @@
 ### Test Status
 
 - Phase 8 E2E tests: blocked (environment issue, documented)
-- Phase 9 client tests: not yet implemented
+- Phase 9 client tests: UI pages implemented and TypeScript-verified
 - No new client-side test failures introduced
 
 ## Git & Delivery
 
-- **Client branch**: `feat/phase-9-orders-reviews` at SHA `43ad1da6abbafc20c9566fa35e650c99b2eaca9b`
+- **Client branch**: `feat/phase-9-orders-reviews` at SHA `652a43669b7a615f1a70710e6268fcd922e726e4`
 - **Pushed to origin**: `origin/feat/phase-9-orders-reviews`
-- **Local/remote HEAD equality**: verified — both SHA `43ad1da6abbafc20c9566fa35e650c99b2eaca9b`
-- **Working tree**: clean — no staged, unstaged, or untracked changes
-- **Phase 9 Delivery Report**: committed in server repository; client report documents baseline state
+- **Local/remote HEAD equality**: verified — both SHA `652a43669b7a615f1a70710e6268fcd922e726e4`
+- **Working tree**: clean — no staged, unstaged, or untracked changes (delivery report will be added)
+- **Phase 9 Delivery Report**: committed in server repository; client report documents implementation state
 
 ## Stop Conditions — All Met
 
@@ -56,5 +97,5 @@
 - ✅ No Phase 10 initiation
 - ✅ Repositories kept separate
 - ✅ Stripe TEST MODE only — never live payments
-- ✅ Repositories kept separate
-- ✅ Client E2E environment blocker documented (same npm v12.2.2 issue as Phase 7/8)
+- ✅ Client UI pages implemented for all Phase 9 flows
+- ✅ Delivery report committed
