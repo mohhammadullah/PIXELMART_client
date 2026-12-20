@@ -53,41 +53,43 @@ export function ProductCard({ product }: { product: PublicProductDto }) {
   };
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden transition-colors hover:border-ink/30">
-      <Link
-        href={`/products/${product.slug}`}
-        className="block aspect-[4/3] w-full overflow-hidden border-b border-line bg-muted-surface focus-visible:outline-offset-[-2px]"
-      >
-        {previewSrc ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={previewSrc}
-            alt={product.title}
-            className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-95"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col justify-between p-5">
-            <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
-              <span className="h-2 rounded-sm bg-primary/30" />
-              <span className="h-2 rounded-sm bg-line" />
-              <span className="h-2 rounded-sm bg-mint/40" />
-              <span className="h-2 rounded-sm bg-line" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                {product.category?.name ?? "Digital product"}
+    <Card className="group relative flex h-full flex-col overflow-hidden transition-colors hover:border-ink/30">
+      <div className="relative">
+        <Link
+          href={`/products/${product.slug}`}
+          className="block aspect-[4/3] w-full overflow-hidden border-b border-line bg-muted-surface focus-visible:outline-offset-[-2px]"
+        >
+          {previewSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={previewSrc}
+              alt={product.title}
+              className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-95"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col justify-between p-5">
+              <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
+                <span className="h-2 rounded-sm bg-primary/30" />
+                <span className="h-2 rounded-sm bg-line" />
+                <span className="h-2 rounded-sm bg-mint/40" />
+                <span className="h-2 rounded-sm bg-line" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  {product.category?.name ?? "Digital product"}
+                </p>
+                <p className="mt-1 font-display text-lg text-ink line-clamp-2">
+                  {product.title}
+                </p>
+              </div>
+              <p className="font-mono text-xs text-muted-foreground">
+                {formatMimeLabel(product.fileInfo?.mimeType)}
+                {product.fileInfo ? ` · ${formatBytes(product.fileInfo.sizeBytes)}` : ""}
               </p>
-              <p className="mt-1 font-display text-lg text-ink line-clamp-2">
-                {product.title}
-              </p>
             </div>
-            <p className="font-mono text-xs text-muted-foreground">
-              {formatMimeLabel(product.fileInfo?.mimeType)}
-              {product.fileInfo ? ` · ${formatBytes(product.fileInfo.sizeBytes)}` : ""}
-            </p>
-          </div>
-        )}
-        {/* Wishlist button overlay on image */}
+          )}
+        </Link>
+        {/* Wishlist button overlay on image (kept outside the link for valid, accessible markup) */}
         <div className="absolute top-2 right-2 z-10">
           <Button
             variant="ghost"
@@ -110,7 +112,7 @@ export function ProductCard({ product }: { product: PublicProductDto }) {
             )}
           </Button>
         </div>
-      </Link>
+      </div>
 
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-center justify-between gap-2">

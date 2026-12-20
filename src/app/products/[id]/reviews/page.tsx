@@ -23,7 +23,7 @@ interface ReviewDto {
 
 export default function ProductReviewsPage() {
   const { user, loading } = useSession();
-  const { productId } = useParams();
+  const { id } = useParams();
   const router = useRouter();
 
   const [reviews, setReviews] = useState<ReviewDto[]>([]);
@@ -43,7 +43,7 @@ export default function ProductReviewsPage() {
   const [error, setError] = useState<string | null>(null);
   const [canReview, setCanReview] = useState<boolean | null>(null);
 
-  const productIdParam = (productId || "") as string;
+  const productIdParam = (id || "") as string;
 
   useEffect(() => {
     if (!loading && !user) {

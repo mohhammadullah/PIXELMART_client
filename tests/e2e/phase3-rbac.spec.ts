@@ -53,7 +53,7 @@ test.describe("Phase 3: RBAC and User Management - Browser Tests", () => {
       await signUp(page, email, "Password123!", "New User");
 
       await expect(page).toHaveURL("/account");
-      await expect(page.locator("h1")).toContainText("Account details");
+      await expect(page.locator("h1")).toContainText("Dashboard");
     });
 
     test("should allow a registered user to sign in and see account page", async ({ page }, testInfo) => {
@@ -66,7 +66,7 @@ test.describe("Phase 3: RBAC and User Management - Browser Tests", () => {
 
       await signIn(page, email, "Password123!");
       await expect(page).toHaveURL("/account");
-      await expect(page.locator("h1")).toContainText("Account details");
+      await expect(page.locator("h1")).toContainText("Dashboard");
     });
 
     test("should show error for invalid credentials", async ({ page }) => {
@@ -113,7 +113,8 @@ test.describe("Phase 3: RBAC and User Management - Browser Tests", () => {
     });
 
     test("should have link back to design system", async ({ page }) => {
-      await page.click('a:has-text("Back to design system")');
+      await expect(page.locator("h1")).toContainText("Dashboard");
+      await page.locator('header a[href="/design-system"]').first().click();
       await page.waitForURL("/design-system");
       await expect(page.locator("h1")).toContainText("PixelMart design system");
     });
@@ -174,7 +175,7 @@ test.describe("Phase 3: RBAC and User Management - Browser Tests", () => {
 
       await page.goto("/admin/users");
       await page.waitForURL("/account");
-      await expect(page.locator("h1")).toContainText("Account details");
+      await expect(page.locator("h1")).toContainText("Dashboard");
     });
   });
 

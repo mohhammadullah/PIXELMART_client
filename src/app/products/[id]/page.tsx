@@ -1,7 +1,5 @@
 "use client";
 
-"use client";
-
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Heart, Loader2 } from "lucide-react";
@@ -24,9 +22,9 @@ import {
 export default function ProductDetailPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ id: string }>;
 }) {
-  const { slug } = use(params);
+  const { id } = use(params);
   const [product, setProduct] = useState<PublicProductDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [inWishlist, setInWishlist] = useState(false);
@@ -35,7 +33,7 @@ export default function ProductDetailPage({
 
   useEffect(() => {
     let active = true;
-    void fetchPublicProduct(slug).then((data) => {
+    void fetchPublicProduct(id).then((data) => {
       if (!active) return;
       setProduct(data);
       setLoading(false);
@@ -43,7 +41,7 @@ export default function ProductDetailPage({
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [id]);
 
   useEffect(() => {
     if (!product) return;

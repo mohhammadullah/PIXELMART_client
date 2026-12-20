@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 
 import { ProductCard } from "@/components/products/product-card";
@@ -23,7 +24,12 @@ const SORT_OPTIONS = [
 
 const LIMIT_OPTIONS = [12, 24, 48] as const;
 
-export default function ExplorePage() {
+function ExploreContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const selectedCategory = searchParams.get("category");
+
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [products, setProducts] = useState<PublicProductDto[]>([]);
   const [total, setTotal] = useState(0);
@@ -31,7 +37,6 @@ export default function ExplorePage() {
   const [limit, setLimit] = useState(12);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [minPrice, setMinPrice] = useState<number | "" | null>(null);
   const [maxPrice, setMaxPrice] = useState<number | "" | null>(null);
@@ -44,8 +49,13 @@ export default function ExplorePage() {
     const params: PublicProductListParams = { sort, page, limit };
     if (selectedCategory) params.category = selectedCategory;
     if (searchQuery) params.search = searchQuery;
-    if (minPrice !== null && minPrice !== "") params.minPrice = Number(minPrice);
-    if (maxPrice !== null && maxPrice !== "") params.maxPrice = Number(maxPrice);
+    // The public API filters on integer cents; the price inputs are in dollars.
+    if (minPrice !== null && minPrice !== "" && Number.isFinite(Number(minPrice))) {
+      params.minPrice = Math.max(0, Math.round(Number(minPrice) * 100));
+    }
+    if (maxPrice !== null && maxPrice !== "" && Number.isFinite(Number(maxPrice))) {
+      params.maxPrice = Math.max(0, Math.round(Number(maxPrice) * 100));
+    }
     return params;
   }, [selectedCategory, searchQuery, minPrice, maxPrice, sort, page, limit]);
 
@@ -81,10 +91,15 @@ export default function ExplorePage() {
 
   const pages = Math.max(1, Math.ceil(total / limit));
 
+  const applyFilters = () => {
+    setPage(1);
+    setReloadNonce((n) => n + 1);
+  };
+
   const hasActiveFilters = selectedCategory || searchQuery || minPrice !== null && minPrice !== "" || maxPrice !== null && maxPrice !== "";
 
   const clearFilters = () => {
-    setSelectedCategory(null);
+    router.replace(pathname, { scroll: false });
     setSearchQuery("");
     setMinPrice(null);
     setMaxPrice(null);
@@ -93,10 +108,20 @@ export default function ExplorePage() {
     setReloadNonce(n => n + 1);
   };
 
-  const handleCategoryClick = (categorySlug: string | null) => {
-    setSelectedCategory(categorySlug);
-    setPage(1);
-  };
+  const handleCategoryClick = useCallback(
+    (categorySlug: string | null) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (categorySlug) {
+        params.set("category", categorySlug);
+      } else {
+        params.delete("category");
+      }
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      setPage(1);
+    },
+    [pathname, router, searchParams],
+  );
 
   return (
     <div className="page-shell py-16">
@@ -219,14 +244,23 @@ export default function ExplorePage() {
             </div>
 
             {/* Price Range */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-ink">Price range</label>
+            <div className="space-y-2 sm:col-span-2">
+              <div className="flex items-center justify-between gap-3">
+                <label htmlFor="min-price" className="text-sm font-medium text-ink">Price range</label>
+                <Button variant="outline" size="sm" onClick={applyFilters}>
+                  Apply
+                </Button>
+              </div>
               <div className="flex items-center gap-2">
                 <Input
+                  id="min-price"
                   type="number"
                   placeholder="Min"
                   value={minPrice === null ? "" : minPrice}
                   onChange={(e) => setMinPrice(e.target.value === "" ? null : e.target.valueAsNumber)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") applyFilters();
+                  }}
                   min={0}
                   step={1}
                   className="w-24"
@@ -238,6 +272,9 @@ export default function ExplorePage() {
                   placeholder="Max"
                   value={maxPrice === null ? "" : maxPrice}
                   onChange={(e) => setMaxPrice(e.target.value === "" ? null : e.target.valueAsNumber)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") applyFilters();
+                  }}
                   min={0}
                   step={1}
                   className="w-24"
@@ -253,6 +290,7 @@ export default function ExplorePage() {
         <nav aria-label="Categories" className="mt-6 flex flex-wrap gap-2">
           <Link
             href="/explore"
+            onClick={() => setPage(1)}
             className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors ${
               !selectedCategory
                 ? "border-ink bg-ink text-surface"
@@ -265,6 +303,7 @@ export default function ExplorePage() {
             <Link
               key={category.id}
               href={`/explore?category=${category.slug}`}
+              onClick={() => setPage(1)}
               className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors ${
                 selectedCategory === category.slug
                   ? "border-ink bg-ink text-surface"
@@ -357,5 +396,27 @@ export default function ExplorePage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function ExplorePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="page-shell py-16">
+          <div className="h-10 w-64 animate-pulse rounded bg-muted-surface" />
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-80 animate-pulse rounded-xl border border-line bg-muted-surface"
+              />
+            ))}
+          </div>
+        </div>
+      }
+    >
+      <ExploreContent />
+    </Suspense>
   );
 }

@@ -130,7 +130,7 @@ test.describe("Phase 4: Seller Application & Workspace - Browser Tests", () => {
 
       await page.goto("/admin/applications");
       await page.waitForURL("/account");
-      await expect(page.locator("h1")).toContainText("Account details");
+      await expect(page.locator("h1")).toContainText("Dashboard");
     });
 
     test("should list an application with applicant identity and approve it inline", async ({ page }, testInfo) => {

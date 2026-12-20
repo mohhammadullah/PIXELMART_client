@@ -153,7 +153,7 @@ test.describe("Phase 5: Product Management & Public Discovery", () => {
     await page.goto("/explore");
     await expect(page.getByRole("link", { name: productTitle }).first()).toBeVisible();
 
-    await page.locator('nav[aria-label="Categories"] a[href="/categories/ui-kits"]').click();
+    await page.locator('a[href="/categories/ui-kits"]').first().click();
     await page.waitForURL("/categories/ui-kits");
     await expect(page.locator("h1")).toContainText("UI Kits");
     await expect(page.getByRole("link", { name: productTitle }).first()).toBeVisible();

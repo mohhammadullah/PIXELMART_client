@@ -6,6 +6,8 @@ test.setTimeout(90000);
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? "admin@pixelmart.test";
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? "AdminPass123!";
 
+const sellerEmailByPage = new WeakMap<Page, string>();
+
 import type { TestInfo } from "@playwright/test";
 
 function uniqueEmail(prefix: string, testInfo: TestInfo) {
@@ -67,6 +69,7 @@ async function promoteToApprovedSeller(
 
   await signOut(page);
   await signIn(page, email, "Password123!");
+  sellerEmailByPage.set(page, email);
   return { email, businessName };
 }
 
@@ -82,6 +85,14 @@ async function createApprovedProduct(
     whatsIncluded?: string;
   } = {},
 ) {
+  // This helper signs out after each approval, so sign back in as the test's
+  // approved seller before creating the next product.
+  const sellerEmail = sellerEmailByPage.get(page);
+  if (!sellerEmail) {
+    throw new Error("promoteToApprovedSeller must run before createApprovedProduct");
+  }
+  await signIn(page, sellerEmail, "Password123!");
+
   await page.goto("/seller/products/new");
   await page.waitForURL("/seller/products/new");
 
@@ -117,7 +128,8 @@ async function createApprovedProduct(
   await expect(page.locator('p[role="status"]')).toContainText("preview.png");
 
   await page.getByRole("button", { name: "Submit for review" }).click();
-  await expect(page.locator('p[role="status"]')).toContainText("submitted for moderation");
+  await page.waitForURL("/seller", { timeout: 30000 });
+  await expect(page.locator("tr", { hasText: productTitle }).first()).toContainText("Pending review");
 
   // Admin approves
   await signOut(page);
@@ -160,14 +172,14 @@ test.describe("Phase 6: Search, Filter, Sort & Pagination", () => {
     // Search by title word
     await page.fill('input[placeholder="Search products..."]', "Iconic");
     await page.press('input[placeholder="Search products..."]', "Enter");
-    await expect(page.getByRole("link", { name: "Iconic Vector Pack" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Iconic Vector Pack" }).first()).toBeVisible();
     await expect(page.getByText("Bold Type Specimen")).toHaveCount(0);
 
     // Clear and search by tag
     await page.goto("/explore");
     await page.fill('input[placeholder="Search products..."]', "typography");
     await page.press('input[placeholder="Search products..."]', "Enter");
-    await expect(page.getByRole("link", { name: "Bold Type Specimen" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Bold Type Specimen" }).first()).toBeVisible();
 
     // Search returns no results for non-matching term
     await page.goto("/explore");
@@ -179,21 +191,25 @@ test.describe("Phase 6: Search, Filter, Sort & Pagination", () => {
   test("category filter narrows results to selected category", async ({ page }, testInfo) => {
     await promoteToApprovedSeller(page, testInfo, "p6cat");
 
+    const batch = `p6cat${Date.now().toString(36)}`;
     await createApprovedProduct(page, {
       title: "UI Kit One",
       priceUsd: "29.00",
-      tags: "ui-kit",
+      tags: `${batch}, ui-kit`,
       categorySlug: "ui-kits",
     });
 
     await createApprovedProduct(page, {
       title: "Font Set One",
       priceUsd: "19.00",
-      tags: "font",
+      tags: `${batch}, font`,
       categorySlug: "fonts",
     });
 
     await page.goto("/explore");
+    await page.fill('input[placeholder="Search products..."]', batch);
+    await page.press('input[placeholder="Search products..."]', "Enter");
+    await expect(page.getByText("2 approved products")).toBeVisible();
 
     // Click a category filter pill
     await page
@@ -202,23 +218,27 @@ test.describe("Phase 6: Search, Filter, Sort & Pagination", () => {
       .first()
       .click();
 
-    await expect(page.getByRole("link", { name: "Font Set One" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Font Set One" }).first()).toBeVisible();
     await expect(page.getByText("UI Kit One")).toHaveCount(0);
 
     // Back to all categories
     await page.locator('nav[aria-label="Categories"] a').filter({ hasText: "All categories" }).first().click();
-    await expect(page.getByRole("link", { name: "UI Kit One" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Font Set One" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "UI Kit One" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Font Set One" }).first()).toBeVisible();
   });
 
   test("price range filter filters by min and max price", async ({ page }, testInfo) => {
     await promoteToApprovedSeller(page, testInfo, "p6price");
 
-    await createApprovedProduct(page, { title: "Budget Sticker", priceUsd: "5.00", tags: "sticker" });
-    await createApprovedProduct(page, { title: "Mid Pack", priceUsd: "25.00", tags: "pack" });
-    await createApprovedProduct(page, { title: "Premium Kit", priceUsd: "99.00", tags: "kit" });
+    const batch = `p6price${Date.now().toString(36)}`;
+    await createApprovedProduct(page, { title: "Budget Sticker", priceUsd: "5.00", tags: `${batch}, sticker` });
+    await createApprovedProduct(page, { title: "Mid Pack", priceUsd: "25.00", tags: `${batch}, pack` });
+    await createApprovedProduct(page, { title: "Premium Kit", priceUsd: "99.00", tags: `${batch}, kit` });
 
     await page.goto("/explore");
+    await page.fill('input[placeholder="Search products..."]', batch);
+    await page.press('input[placeholder="Search products..."]', "Enter");
+    await expect(page.getByText("3 approved products")).toBeVisible();
 
     // Open filters panel
     await page.getByRole("button", { name: "Filters" }).click();
@@ -228,93 +248,108 @@ test.describe("Phase 6: Search, Filter, Sort & Pagination", () => {
     await page.fill('input[placeholder="Min"]', "20");
     await page.press('input[placeholder="Min"]', "Enter");
 
-    await expect(page.getByRole("link", { name: "Mid Pack" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Premium Kit" })).toBeVisible();
+    await expect(page.getByText("2 approved products")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Mid Pack" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Premium Kit" }).first()).toBeVisible();
     await expect(page.getByText("Budget Sticker")).toHaveCount(0);
 
     // Add max price of 50
     await page.fill('input[placeholder="Max"]', "50");
     await page.press('input[placeholder="Max"]', "Enter");
 
-    await expect(page.getByRole("link", { name: "Mid Pack" })).toBeVisible();
+    await expect(page.getByText("1 approved product")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Mid Pack" }).first()).toBeVisible();
     await expect(page.getByText("Budget Sticker")).toHaveCount(0);
     await expect(page.getByText("Premium Kit")).toHaveCount(0);
 
     // Clear filters
     await page.getByRole("button", { name: "Clear all" }).click();
-    await expect(page.getByRole("link", { name: "Budget Sticker" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Mid Pack" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Premium Kit" })).toBeVisible();
+    await expect(page.getByText("1 approved product")).toHaveCount(0);
+    await page.fill('input[placeholder="Search products..."]', batch);
+    await page.press('input[placeholder="Search products..."]', "Enter");
+    await expect(page.getByText("3 approved products")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Budget Sticker" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Mid Pack" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Premium Kit" }).first()).toBeVisible();
   });
 
   test("sort orders products correctly", async ({ page }, testInfo) => {
     await promoteToApprovedSeller(page, testInfo, "p6sort");
 
-    await createApprovedProduct(page, { title: "Cheap Item", priceUsd: "5.00", tags: "a" });
-    await createApprovedProduct(page, { title: "Mid Item", priceUsd: "25.00", tags: "b" });
-    await createApprovedProduct(page, { title: "Pricey Item", priceUsd: "99.00", tags: "c" });
+    const batch = `p6sort${Date.now().toString(36)}`;
+    await createApprovedProduct(page, { title: "Cheap Item", priceUsd: "5.00", tags: `${batch}, a` });
+    await createApprovedProduct(page, { title: "Mid Item", priceUsd: "25.00", tags: `${batch}, b` });
+    await createApprovedProduct(page, { title: "Pricey Item", priceUsd: "99.00", tags: `${batch}, c` });
 
     await page.goto("/explore");
+    await page.fill('input[placeholder="Search products..."]', batch);
+    await page.press('input[placeholder="Search products..."]', "Enter");
+    await expect(page.getByText("3 approved products")).toBeVisible();
 
-    // Default newest
-    await expect(page.getByRole("link", { name: "Pricey Item" })).toBeVisible();
+    const cardTitles = () => page.locator('h2 a[href^="/products/"]').allTextContents();
+
+    // Default newest: the last product created appears first.
+    await expect.poll(cardTitles, { timeout: 15000 }).toEqual([
+      "Pricey Item",
+      "Mid Item",
+      "Cheap Item",
+    ]);
 
     // Price ascending
     await page.getByLabel("Sort by").selectOption("price-asc");
-    await expect(page.getByText("Cheap Item").first()).toBeVisible();
-    const cheapIndex = await page.locator("text=Cheap Item").first().evaluate((el) =>
-      el.closest("a")?.getBoundingClientRect().top ?? 0,
-    );
-    const midIndex = await page.locator("text=Mid Item").first().evaluate((el) =>
-      el.closest("a")?.getBoundingClientRect().top ?? 0,
-    );
-    const priceyIndex = await page.locator("text=Pricey Item").first().evaluate((el) =>
-      el.closest("a")?.getBoundingClientRect().top ?? 0,
-    );
-    expect(cheapIndex).toBeLessThan(midIndex);
-    expect(midIndex).toBeLessThan(priceyIndex);
+    await expect.poll(cardTitles, { timeout: 15000 }).toEqual([
+      "Cheap Item",
+      "Mid Item",
+      "Pricey Item",
+    ]);
 
     // Price descending
     await page.getByLabel("Sort by").selectOption("price-desc");
-    const priceyIndexDesc = await page.locator("text=Pricey Item").first().evaluate((el) =>
-      el.closest("a")?.getBoundingClientRect().top ?? 0,
-    );
-    const midIndexDesc = await page.locator("text=Mid Item").first().evaluate((el) =>
-      el.closest("a")?.getBoundingClientRect().top ?? 0,
-    );
-    expect(priceyIndexDesc).toBeLessThan(midIndexDesc);
+    await expect.poll(cardTitles, { timeout: 15000 }).toEqual([
+      "Pricey Item",
+      "Mid Item",
+      "Cheap Item",
+    ]);
   });
 
   test("pagination splits results across pages", async ({ page }, testInfo) => {
+    testInfo.setTimeout(180_000);
     await promoteToApprovedSeller(page, testInfo, "p6page");
 
-    // Create 7 products
-    for (let i = 1; i <= 7; i++) {
-      await createApprovedProduct(page, { title: `Page Product ${i}`, priceUsd: `${i * 5}.00`, tags: "page" });
+    // Create 13 products so the default 12-per-page view spans two pages.
+    // A unique batch marker isolates these products from other parallel tests
+    // because full-text search matches any term (including common words).
+    const batch = `p6page${Date.now().toString(36)}`;
+    const titleFor = (i: number) => `Page Product ${batch} ${i}`;
+    for (let i = 1; i <= 13; i++) {
+      await createApprovedProduct(page, { title: titleFor(i), priceUsd: `${i * 5}.00`, tags: batch });
     }
 
     await page.goto("/explore");
 
-    // Default limit is 12, so all 7 on page 1
-    await expect(page.getByRole("link", { name: "Page Product 1" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Page Product 7" })).toBeVisible();
+    // Search isolates these products from others created by parallel tests.
+    await page.fill('input[placeholder="Search products..."]', batch);
+    await page.press('input[placeholder="Search products..."]', "Enter");
+    await expect(page.getByText("13 approved products")).toBeVisible();
 
-    // Change limit to 3 per page
-    await page.getByLabel("Results per page").selectOption("3");
-    await expect(page.getByRole("link", { name: "Page Product 7" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Page Product 6" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Page Product 5" })).toBeVisible();
-    await expect(page.getByText("Page Product 4")).toHaveCount(0);
+    // Default limit is 12, newest first: page 1 shows products 13 through 2.
+    await expect(page.getByRole("link", { name: titleFor(13) }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: titleFor(2) }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: titleFor(1), exact: true })).toHaveCount(0);
+    await expect(page.getByText("Page 1 of 2")).toBeVisible();
 
-    // Go to page 2
-    await page.getByRole("button", { name: "Next" }).click();
-    await expect(page.getByRole("link", { name: "Page Product 4" })).toBeVisible();
-    await expect(page.getByText("Page 2 of 3")).toBeVisible();
+    // Increasing the page size fits all 13 products on a single page.
+    await page.getByLabel("Results per page").selectOption("24");
+    await expect(page.getByRole("link", { name: titleFor(1) }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
 
-    // Go to page 3
-    await page.getByRole("button", { name: "Next" }).click();
-    await expect(page.getByRole("link", { name: "Page Product 1" })).toBeVisible();
-    await expect(page.getByText("Page 3 of 3")).toBeVisible();
+    // Back to 12 per page, then navigate to page 2.
+    await page.getByLabel("Results per page").selectOption("12");
+    await expect(page.getByText("Page 1 of 2")).toBeVisible();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByRole("link", { name: titleFor(1) }).first()).toBeVisible();
+    await expect(page.getByText("Page 2 of 2")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
   });
 
   test("empty state and security boundaries", async ({ page }, testInfo) => {
