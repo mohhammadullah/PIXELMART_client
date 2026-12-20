@@ -37,6 +37,22 @@ const PRODUCT_STATUS_BADGE: Record<ProductStatus, { label: string; className: st
   rejected: { label: "Rejected", className: "bg-destructive/10 text-destructive" },
 };
 
+/* Product status labels for display */
+function productStatusLabel(status: ProductStatus): string {
+  switch (status) {
+    case "draft":
+      return "Draft — not yet submitted for review";
+    case "pending":
+      return "Pending — awaiting admin review";
+    case "approved":
+      return "Approved — live on marketplace";
+    case "rejected":
+      return "Rejected — review feedback provided";
+    default:
+      return "Unknown";
+  }
+}
+
 function formatDate(value: string | null | undefined): string {
   if (!value) return "";
   return new Date(value).toLocaleDateString(undefined, {
@@ -169,6 +185,9 @@ export default function SellerWorkspacePage() {
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild>
             <Link href="/seller/products/new">New product</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/seller/analytics">Analytics</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/seller/apply">View application</Link>

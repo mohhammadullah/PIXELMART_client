@@ -24,6 +24,19 @@ const SORT_OPTIONS = [
 
 const LIMIT_OPTIONS = [12, 24, 48] as const;
 
+function sortLabel(value: "newest" | "price-asc" | "price-desc"): string {
+  switch (value) {
+    case "newest":
+      return "Sorted by newest";
+    case "price-asc":
+      return "Price: Low to High";
+    case "price-desc":
+      return "Price: High to Low";
+    default:
+      return "Sorted by newest";
+  }
+}
+
 function ExploreContent() {
   const router = useRouter();
   const pathname = usePathname();
@@ -135,7 +148,7 @@ function ExploreContent() {
           </p>
         </div>
         <p className="text-sm text-muted-foreground">
-          {total} approved product{total === 1 ? "" : "s"}
+          {total} approved product{total === 1 ? "" : "s"} · {sortLabel(sort)}
         </p>
       </div>
 
@@ -216,9 +229,18 @@ function ExploreContent() {
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <h2 className="font-display text-lg text-ink">Filters</h2>
             {hasActiveFilters && (
-              <Button variant="ghost" size="sm" onClick={clearFilters}>
-                Clear all
-              </Button>
+              <>
+                <Button variant="ghost" size="sm" onClick={clearFilters}>
+                  Clear all
+                </Button>
+                <span className="mx-2 text-xs text-muted-foreground">·</span>
+                <Button variant="ghost" size="sm" onClick={() => {
+                  setShowFilters(false);
+                  clearFilters();
+                }}>
+                  Reset
+                </Button>
+              </>
             )}
           </div>
 

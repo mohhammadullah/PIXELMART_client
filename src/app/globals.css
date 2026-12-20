@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Brand palette — PixelMart, warm paper + violet + mint */
+  /* Color tokens — consistent palette for marketplace */
   --canvas: #f7f7f5;
   --surface: #ffffff;
   --ink: #12131a;
@@ -14,8 +14,26 @@
   --mint: #1fb98a;
   --amber: #e8a33d;
   --danger: #d64550;
+  --success: #059669;
 
-  /* shadcn-compatible semantic roles */
+/* Semantic surface layers */
+  --surface-zero: #fafafa;
+  --surface-100: #f5f5f4;
+  --surface-200: #e4e4e7;
+  --surface-300: #d1d5db;
+  --surface-500: #9ca3af;
+  --surface-900: #111827;
+
+/* Role/status color mappings */
+  --role-admin: #5b4bef;
+  --role-seller: #e8a33d;
+  --role-buyer: #1fb98a;
+  --status-pending: #e8a33d;
+  --status-approved: #1fb98a;
+  --status-review: #f59e0b;
+  --status-rejected: #ef4444;
+
+/* shadcn-compatible semantic roles */
   --background: var(--canvas);
   --foreground: var(--ink);
   --card: var(--surface);
@@ -37,13 +55,37 @@
   --ring: var(--violet);
   --radius: 0.75rem;
 
-  /* Type — system stacks keep the build offline-safe.
-     Intended brand faces (Manrope / Inter) are deferred pending approval. */
-  --font-family-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, ui-serif, serif;
-  --font-family-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-family-mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+/* Shadow system */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-inset: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
 
-  color-scheme: light;
+/* Radius system */
+  --radius: 0.75rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-full: 9999px;
+
+/* Type scale — one source of truth, mirrors tokens.ts */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+  --text-5xl: 3rem;
+  --text-display: clamp(2.5rem, 5vw, 4rem);
+  --text-title: clamp(1.75rem, 3vw, 2.5rem);
+
+/* Line height scale */
+  --leading-tight: 1.25;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
 }
 
 .dark {
@@ -58,11 +100,12 @@
   --amber: #f0b55c;
   --danger: #f0757e;
 
+/* Pre-computed dark aliases — keep these in sync with light values */
   --muted-surface: #262838;
   --primary-foreground: #12131a;
 
-  /* Re-resolve semantic aliases here: values declared only on :root keep
-     their light computed values even when the raw palette changes. */
+/* Re-resolve semantic aliases here: values declared only on :root keep
+   their light computed values even when the raw palette changes. */
   --background: var(--canvas);
   --foreground: var(--ink);
   --card: var(--surface);
@@ -72,9 +115,6 @@
   --primary: var(--violet);
   --secondary: var(--violet-soft);
   --secondary-foreground: var(--ink);
-  --muted-foreground: var(--muted);
-  --accent: var(--violet-soft);
-  --accent-foreground: var(--ink);
   --destructive: var(--danger);
   --destructive-foreground: #ffffff;
   --border: var(--line);
@@ -104,7 +144,6 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
-  --color-ring: var(--ring);
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -118,10 +157,25 @@
   --font-sans: var(--font-family-sans);
   --font-mono: var(--font-family-mono);
 
-  /* Type scale mirrors tokens.ts typeScale — one source of truth. */
+/* Type scale — one source of truth, mirrors tokens.ts */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+  --text-5xl: 3rem;
   --text-display: clamp(2.5rem, 5vw, 4rem);
   --text-title: clamp(1.75rem, 3vw, 2.5rem);
 
+/* Line height scale */
+  --leading-tight: 1.25;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+/* Radius system */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

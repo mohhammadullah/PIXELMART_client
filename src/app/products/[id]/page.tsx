@@ -129,13 +129,13 @@ export default function ProductDetailPage({
 
       <div className="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
         <div className="flex flex-col gap-8">
-          <div className="aspect-[4/3] overflow-hidden rounded-xl border border-line bg-muted-surface">
+          <div className="aspect-[4/3] overflow-hidden rounded-xl border border-line bg-muted-surface hover:border-primary transition-colors">
             {previewSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={previewSrc}
                 alt={product.title}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
               />
             ) : (
               <div className="flex h-full w-full flex-col justify-between p-8">
@@ -232,10 +232,12 @@ export default function ProductDetailPage({
 
           <CardContent className="flex flex-col gap-6">
             <div className="border-y border-line py-4">
-              <p className="text-xs text-muted-foreground">Price</p>
-              <p className="mt-1 font-mono text-3xl font-semibold tabular-nums text-ink">
-                {formatPriceCents(product.priceCents)}
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-muted-foreground">Price</p>
+                <p className="font-mono text-2xl font-semibold tabular-nums text-ink">
+                  {formatPriceCents(product.priceCents)}
+                </p>
+              </div>
             </div>
 
             <dl className="flex flex-col gap-3 text-sm">

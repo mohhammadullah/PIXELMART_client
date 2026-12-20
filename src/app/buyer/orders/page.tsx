@@ -201,7 +201,7 @@ export default function BuyerOrdersPage() {
                 return (
                   <tr
                     key={order._id}
-                    className="border-b border-line transition-colors hover:bg-muted-surface"
+                    className="border-b border-line transition-colors hover:bg-muted-surface focus-within:bg-muted-surface/50"
                   >
                     <td className="py-4 pr-4">
                       <div className="font-medium text-ink">

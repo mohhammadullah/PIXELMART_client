@@ -36,14 +36,30 @@ export function AuthNav() {
         {user.name}
       </Link>
       {user.role === "buyer" && (
-        <Link href="/seller/apply" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
-          Become a seller
-        </Link>
+        <>
+          <Link
+            href="/account/insights"
+            className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink"
+          >
+            Insights
+          </Link>
+          <Link href="/seller/apply" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
+            Become a seller
+          </Link>
+        </>
       )}
       {user.role === "seller" && (
-        <Link href="/seller" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
-          Seller workspace
-        </Link>
+        <>
+          <Link href="/seller" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
+            Seller workspace
+          </Link>
+          <Link
+            href="/seller/analytics"
+            className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink"
+          >
+            Analytics
+          </Link>
+        </>
       )}
       {user.role === "admin" && (
         <>
@@ -55,6 +71,12 @@ export function AuthNav() {
           </Link>
           <Link href="/admin/users" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink">
             User management
+          </Link>
+          <Link
+            href="/admin/analytics"
+            className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink"
+          >
+            Analytics
           </Link>
         </>
       )}

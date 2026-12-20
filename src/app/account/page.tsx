@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart, LayoutDashboard, Package, Settings, ArrowRight, Shield } from "lucide-react";
+import { Heart, LayoutDashboard, Package, Settings, ArrowRight, Shield, TrendingUp } from "lucide-react";
 
 import { useSession } from "@/components/auth/session-provider";
 import { ForYouRecommendations } from "@/components/products/for-you-recommendations";
@@ -137,11 +137,23 @@ export default function AccountPage() {
           <h1 className="mt-4 text-title">{isBuyer ? "Dashboard" : "Account details"}</h1>
         </div>
         {isBuyer && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" className="gap-2">
               <Link href="/account/wishlist">
                 <Heart className="h-4 w-4" aria-hidden="true" />
                 Wishlist
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="gap-2">
+              <Link href="/account/insights">
+                <TrendingUp className="h-4 w-4" aria-hidden="true" />
+                Insights
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="gap-2">
+              <Link href="/account/orders">
+                <Package className="h-4 w-4" aria-hidden="true" />
+                My orders
               </Link>
             </Button>
           </div>
@@ -171,20 +183,7 @@ export default function AccountPage() {
               <div className="flex items-center justify-between">
                 <p className="font-display text-3xl font-semibold tabular-nums text-ink">{stats.purchaseCount}</p>
                 <Button asChild variant="ghost" size="sm" className="h-8 gap-1 text-primary">
-                  <Link href="/account/purchases">View <ArrowRight className="h-3 w-3" /></Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Reviews written</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between">
-                <p className="font-display text-3xl font-semibold tabular-nums text-ink">{stats.reviewCount}</p>
-                <Button asChild variant="ghost" size="sm" className="h-8 gap-1 text-primary">
-                  <Link href="/account/reviews">View <ArrowRight className="h-3 w-3" /></Link>
+                  <Link href="/account/orders">View <ArrowRight className="h-3 w-3" /></Link>
                 </Button>
               </div>
             </CardContent>
@@ -298,9 +297,9 @@ export default function AccountPage() {
                     </Link>
                   </Button>
                   <Button asChild variant="outline" className="h-14 gap-2 justify-start text-left">
-                    <Link href="/account/purchases">
+                    <Link href="/account/orders">
                       <Package className="h-5 w-5" aria-hidden="true" />
-                      <span>My purchases</span>
+                      <span>My orders</span>
                     </Link>
                   </Button>
                   <Button asChild variant="outline" className="h-14 gap-2 justify-start text-left">

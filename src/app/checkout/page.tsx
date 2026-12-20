@@ -63,8 +63,12 @@ export default function CheckoutPage() {
     }
   }, [hasSessionId, router]);
 
-  if (error) {
-    return <div className="p-6 text-red-600">Error: {error}</div>;
+      if (error) {
+    return (
+      <div role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 text-destructive p-6 mb-6">
+        <p className="text-sm">{error}</p>
+      </div>
+    );
   }
 
   if (!order) {
@@ -84,12 +88,12 @@ export default function CheckoutPage() {
         <h1 className="text-2xl font-bold mb-6">Checkout Result</h1>
 
         {sessionStatus === "payment_success" ? (
-          <div className="bg-green-100 border-l-4 border-green-500 text-green-800 p-4 mb-6 rounded">
+          <div role="alert" className="rounded-xl border border-green-500 bg-green-100 text-green-900 p-4 mb-6 rounded">
             <h2 className="font-bold text-lg">Payment Successful!</h2>
             <p>Your payment has been received. Thank you for your purchase!</p>
           </div>
         ) : (
-          <div className="bg-red-100 border-l-4 border-red-500 text-red-800 p-4 mb-6 rounded">
+          <div role="alert" className="rounded-xl border border-red-500 bg-red-100 text-red-900 p-4 mb-6 rounded">
             <h2 className="font-bold text-lg">Payment Cancelled</h2>
             <p>Your payment was cancelled. No charges were made.</p>
           </div>
