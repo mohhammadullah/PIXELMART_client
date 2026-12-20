@@ -7,6 +7,7 @@ import { Check, Heart, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SimilarRecommendations } from "@/components/products/similar-recommendations";
 import {
   API_URL,
   type PublicProductDto,
@@ -276,6 +277,13 @@ export default function ProductDetailPage({
           </CardContent>
         </Card>
       </div>
+
+      <SimilarRecommendations
+        productId={product.id}
+        categoryName={product.category?.name ?? null}
+        limit={3}
+        relatedLimit={3}
+      />
     </div>
   );
 }

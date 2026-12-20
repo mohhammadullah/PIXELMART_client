@@ -1,49 +1,28 @@
 import { PressableLink } from "@/components/motion/pressable-link";
-
-const foundations = [
-  {
-    number: "01",
-    title: "Type with a point of view",
-    text: "An editorial serif for headlines, a quiet sans for reading, and a scale that holds at every width.",
-  },
-  {
-    number: "02",
-    title: "A palette that means something",
-    text: "Warm paper, deep ink, violet for action, mint for confirmation. Each colour has one job.",
-  },
-  {
-    number: "03",
-    title: "Components, not decoration",
-    text: "Buttons, fields, cards and badges built as accessible foundations with visible focus and real states.",
-  },
-  {
-    number: "04",
-    title: "Layout that travels",
-    text: "One shell from 360px to 1920px, with gutters that grow and navigation that never traps a thumb.",
-  },
-];
+import { CategoryDiscovery } from "@/components/products/category-discovery";
+import { ForYouRecommendations } from "@/components/products/for-you-recommendations";
+import { TrendingRecommendations } from "@/components/products/trending-recommendations";
 
 export default function HomePage() {
   return (
     <>
-      <section className="page-shell grid gap-10 py-16 md:grid-cols-[1.2fr_0.8fr] md:items-center md:py-24">
+      <section className="page-shell grid gap-10 py-16 md:grid-cols-[1.15fr_0.85fr] md:items-center md:py-20">
         <div className="reveal">
-          <p className="eyebrow">Phase one: foundation</p>
+          <p className="eyebrow">Independent digital marketplace</p>
           <h1 className="mt-5 text-display font-display">
             Digital craft deserves a better shelf.
           </h1>
           <p className="measure mt-6 text-lg text-muted-foreground">
-            PixelMart is being built as a curated marketplace for independent makers.
-            This release establishes the identity, the design system and the architecture
-            that everything else will sit on.
+            PixelMart is a curated marketplace for independent makers — UI kits, templates,
+            type, and guides. Every approved listing is reviewed before it reaches the shelf.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <PressableLink href="/design-system">View the design system</PressableLink>
-            <PressableLink
-              href="https://github.com/mohhammadullah/PIXELMART_client"
-              variant="outline"
-            >
-              Source repository
+            <PressableLink href="/explore">Explore the catalog</PressableLink>
+            <PressableLink href="#categories" variant="outline">
+              Browse categories
+            </PressableLink>
+            <PressableLink href="/seller/apply" variant="ghost">
+              Become a seller
             </PressableLink>
           </div>
         </div>
@@ -52,34 +31,66 @@ export default function HomePage() {
           aria-hidden="true"
           className="reveal relative hidden aspect-square max-w-md justify-self-end md:grid grid-cols-2 gap-3"
         >
-          <div className="rounded-lg border border-line bg-violet-soft" />
-          <div className="mt-10 rounded-lg border border-line bg-surface" />
-          <div className="-mt-10 rounded-lg border border-line bg-surface" />
-          <div className="rounded-lg border border-line bg-mint/20" />
+          <div className="flex flex-col justify-between rounded-lg border border-line bg-violet-soft p-4">
+            <span className="h-2 w-10 rounded-sm bg-primary/40" />
+            <span className="font-display text-2xl text-ink">UI</span>
+          </div>
+          <div className="mt-10 flex flex-col justify-between rounded-lg border border-line bg-surface p-4">
+            <div className="grid grid-cols-3 gap-1.5">
+              <span className="h-2 rounded-sm bg-line" />
+              <span className="h-2 rounded-sm bg-line" />
+              <span className="h-2 rounded-sm bg-mint/50" />
+            </div>
+            <span className="h-12 rounded-md bg-muted-surface" />
+          </div>
+          <div className="-mt-10 flex flex-col justify-between rounded-lg border border-line bg-surface p-4">
+            <span className="h-12 rounded-md bg-muted-surface" />
+            <div className="grid grid-cols-3 gap-1.5">
+              <span className="h-2 rounded-sm bg-primary/30" />
+              <span className="h-2 rounded-sm bg-line" />
+              <span className="h-2 rounded-sm bg-line" />
+            </div>
+          </div>
+          <div className="flex flex-col justify-between rounded-lg border border-line bg-mint/20 p-4">
+            <span className="h-2 w-8 rounded-sm bg-mint/70" />
+            <span className="font-display text-2xl text-ink">Aa</span>
+          </div>
         </div>
       </section>
 
-      <section className="border-t border-line">
-        <div className="page-shell py-16 md:py-20">
-          <h2 className="text-title">In place today</h2>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Four foundations, documented and ready to build on.
-          </p>
-          <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-            {foundations.map((item) => (
-              <div key={item.number} className="border-t border-line pt-5">
-                <dt className="font-display text-xl">
-                  <span className="mr-3 font-sans text-sm text-muted-foreground">
-                    {item.number}
-                  </span>
-                  {item.title}
-                </dt>
-                <dd className="mt-2 max-w-prose text-sm text-muted-foreground">
-                  {item.text}
-                </dd>
-              </div>
-            ))}
-          </dl>
+      <section id="recommended" className="scroll-mt-20 border-t border-line">
+        <div className="page-shell py-14 md:py-20">
+          <ForYouRecommendations variant="home" limit={6} />
+        </div>
+      </section>
+
+      <section id="trending" className="scroll-mt-20 border-t border-line bg-surface/60">
+        <div className="page-shell py-14 md:py-20">
+          <TrendingRecommendations limit={6} />
+        </div>
+      </section>
+
+      <section id="categories" className="scroll-mt-20 border-t border-line">
+        <div className="page-shell py-14 md:py-20">
+          <CategoryDiscovery limit={6} />
+        </div>
+      </section>
+
+      <section className="border-t border-line bg-ink text-canvas">
+        <div className="page-shell flex flex-col gap-6 py-12 md:flex-row md:items-center md:justify-between md:py-16">
+          <div>
+            <p className="text-sm font-semibold text-mint">Sell your digital work</p>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl">
+              Apply for a seller storefront
+            </h2>
+            <p className="mt-2 max-w-xl text-sm text-canvas/75">
+              Submit your studio details for admin review. Approved sellers can publish
+              digital products and submit listings for moderation.
+            </p>
+          </div>
+          <PressableLink href="/seller/apply" variant="outline">
+            Start an application
+          </PressableLink>
         </div>
       </section>
     </>

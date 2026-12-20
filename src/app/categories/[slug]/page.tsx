@@ -3,6 +3,7 @@
 import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
+import { CategoryRecommendations } from "@/components/products/category-recommendations";
 import { ProductCard } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -175,6 +176,16 @@ export default function CategoryPage({
           ) : null}
         </>
       )}
+
+      {products.length > 0 ? (
+        <div className="mt-16 border-t border-line pt-12">
+          <CategoryRecommendations
+            slug={category.slug}
+            categoryName={category.name}
+            limit={6}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

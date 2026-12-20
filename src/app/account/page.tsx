@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Heart, LayoutDashboard, Package, Settings, ArrowRight, Shield } from "lucide-react";
 
 import { useSession } from "@/components/auth/session-provider";
+import { ForYouRecommendations } from "@/components/products/for-you-recommendations";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -203,6 +204,12 @@ export default function AccountPage() {
         <p className="mb-6 rounded-md border border-destructive/40 px-3 py-2 text-sm text-danger-brand" role="alert">
           Could not load dashboard stats: {statsError}
         </p>
+      )}
+
+      {isBuyer && (
+        <div className="mb-10 border-b border-line pb-10">
+          <ForYouRecommendations variant="dashboard" limit={6} />
+        </div>
       )}
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
