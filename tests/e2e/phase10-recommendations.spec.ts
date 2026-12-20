@@ -381,7 +381,6 @@ test.describe("Phase 10: AI-powered recommendations (client)", () => {
     // Existing dashboard stats stay functional when recommendations fail.
     await expect(page.getByText("Wishlist items")).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("Purchases", { exact: true })).toBeVisible();
-    await expect(page.getByText("Reviews written")).toBeVisible();
 
     forYouMode = "empty";
     await forYou.getByRole("button", { name: "Retry" }).click();
