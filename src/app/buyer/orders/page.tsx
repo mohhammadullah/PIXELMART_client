@@ -4,10 +4,8 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/components/auth/session-provider";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import { apiFetch } from "@/lib/session";
 import { formatPriceCents } from "@/lib/products";
 
@@ -32,14 +30,14 @@ interface ProductItem {
 }
 
 export default function BuyerOrdersPage() {
-  const { user, loading, refresh } = useSession();
+  const { user, loading } = useSession();
   const router = useRouter();
 
   const [orders, setOrders] = useState<BuyerOrder[]>([]);
+  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [limit] = useState(10);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -56,7 +54,6 @@ export default function BuyerOrdersPage() {
   const loadOrders = useCallback(async () => {
     setBusy(true);
     setError(null);
-    setMessage(null);
     try {
       const res = await apiFetch(`/api/buyer/orders?page=${page}&limit=${limit}`);
       if (!res.ok) {
@@ -65,14 +62,26 @@ export default function BuyerOrdersPage() {
         return;
       }
       const data = (await res.json()) as { orders: BuyerOrder[]; total: number };
-      setOrders(data.orders);
-      setMessage(`${data.orders.length} order${data.orders.length !== 1 ? "s" : ""} loaded.`);
+      setOrders(data.orders ?? []);
+      setTotal(typeof data.total === "number" ? data.total : 0);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load orders.");
     } finally {
       setBusy(false);
     }
   }, [page, limit]);
+
+  // Load the real order list once the session is resolved (and on page change).
+  useEffect(() => {
+    if (loading || !user || user.status === "blocked") return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadOrders();
+    });
+    return () => {
+      active = false;
+    };
+  }, [loading, user, loadOrders]);
 
   if (loading) {
     return (
@@ -109,6 +118,8 @@ export default function BuyerOrdersPage() {
     );
   }
 
+  const totalPages = Math.ceil(total / limit);
+
   return (
     <div className="page-shell py-16">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -131,15 +142,6 @@ export default function BuyerOrdersPage() {
         </p>
       )}
 
-      {message && (
-        <p
-          role="status"
-          className="mt-6 max-w-2xl rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground"
-        >
-          {message}
-        </p>
-      )}
-
       {busy && (
         <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
           <Card><CardContent className="h-20 animate-pulse rounded bg-muted-surface" /></Card>
@@ -148,14 +150,22 @@ export default function BuyerOrdersPage() {
       )}
 
       {!busy && orders.length === 0 && (
-        <div className="mb-8 text-center">
-          <p className="text-sm font-medium text-muted-foreground">
-            No orders yet
-          </p>
-          <p className="mt-2 max-w-md text-sm text-muted-foreground">
-            Place your first order using Stripe Checkout.
-          </p>
-        </div>
+        <Card className="mb-8">
+          <CardContent className="py-10 text-center">
+            <p className="font-display text-xl text-ink">No orders yet</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+              Your purchases will appear here once you complete a secure Stripe Checkout.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Button asChild>
+                <Link href="/explore">Explore the catalog</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/account">Back to account</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {!busy && orders.length > 0 && (
@@ -241,24 +251,27 @@ export default function BuyerOrdersPage() {
         </div>
       )}
 
-      <nav className="mt-8">
-        <Button
-          variant="outline"
-          onClick={() => setPage((p) => p - 1)}
-          disabled={page <= 1}
-        >
-          Previous
-        </Button>
-        <span className="mx-4">
-          Page {page} of {Math.ceil((orders.length || 0) / limit)}</span>
-        <Button
-          variant="outline"
-          onClick={() => setPage((p) => p + 1)}
-          disabled={Math.ceil((orders.length || 0) / limit) <= page}
-        >
-          Next
-        </Button>
-      </nav>
+      {totalPages > 1 && (
+        <nav aria-label="Order pagination" className="mt-8 flex items-center justify-center gap-4">
+          <Button
+            variant="outline"
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page <= 1}
+          >
+            Previous
+          </Button>
+          <span className="font-mono text-sm tabular-nums text-muted-foreground">
+            Page {page} of {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page >= totalPages}
+          >
+            Next
+          </Button>
+        </nav>
+      )}
     </div>
   );
 }

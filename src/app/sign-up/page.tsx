@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
@@ -11,12 +11,16 @@ import { authClient } from "@/lib/auth-client";
 
 export default function SignUpPage() {
   const router = useRouter();
-  const { refresh } = useSession();
+  const { user, loading, refresh } = useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!loading && user) router.replace("/account");
+  }, [loading, user, router]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,6 +42,25 @@ export default function SignUpPage() {
 
     await refresh();
     router.push("/account");
+  }
+
+  if (!loading && user) {
+    return (
+      <div className="page-shell py-16">
+        <div className="mx-auto max-w-md">
+          <p className="eyebrow">Already signed in</p>
+          <h1 className="mt-4 text-title">You are already signed in</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Redirecting to your dashboard…
+          </p>
+          <div className="mt-8">
+            <Button asChild>
+              <Link href="/account">Go to dashboard</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

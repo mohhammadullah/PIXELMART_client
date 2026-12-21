@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Logo } from "@/components/brand/logo";
 
 export function SiteFooter() {
@@ -7,12 +9,15 @@ export function SiteFooter() {
         <div className="flex flex-col gap-2">
           <Logo />
           <p className="max-w-sm text-sm text-muted-foreground">
-            A curated marketplace for digital craft. Currently building the foundations.
+            A curated marketplace for independent digital makers. Every listing is reviewed
+            before it reaches the shelf.
           </p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Phase 1 — Foundation &amp; Design System
-        </p>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          <Link href="/explore" className="hover:text-ink">Explore</Link>
+          <Link href="/seller/apply" className="hover:text-ink">Become a seller</Link>
+          <Link href="/design-system" className="hover:text-ink">Design system</Link>
+        </nav>
       </div>
     </footer>
   );

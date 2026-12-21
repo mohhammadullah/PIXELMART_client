@@ -4,10 +4,10 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { useSession } from "@/components/auth/session-provider";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/session";
-import { formatPriceCents } from "@/lib/products";
 
 interface ReviewDto {
   id: string;
@@ -270,62 +270,151 @@ export default function ProductReviewsPage() {
 
   return (
     <div className="page-shell py-16">
-      <h1 className="mt-4 text-title">Product reviews</h1>
+      <div className="mb-8">
+        <p className="eyebrow">Product feedback</p>
+        <h1 className="mt-4 text-title">Product reviews</h1>
+        {ratingSummary && ratingSummary.totalReviews > 0 ? (
+          <p className="mt-3 text-sm text-muted-foreground">
+            {ratingSummary.averageRating.toFixed(1)} out of 5 · {ratingSummary.totalReviews}{" "}
+            review{ratingSummary.totalReviews === 1 ? "" : "s"}
+          </p>
+        ) : null}
+      </div>
 
-      {/* Review form */}
       {isBuyer && canReview !== false && !alreadyReviewed && (
-        <div className="mb-8">
-          <h2>Write a review</h2>
-          <p>Form would go here</p>
-        </div>
+        <Card className="mb-8 max-w-2xl">
+          <CardHeader>
+            <CardTitle>Write a review</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              <fieldset>
+                <legend className="text-sm font-medium">Your rating</legend>
+                <div className="mt-2 flex gap-1" role="radiogroup" aria-label="Rating">
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={rating.value === value}
+                      aria-label={`${value} star${value === 1 ? "" : "s"}`}
+                      onClick={() => setRating((prev) => ({ ...prev, value }))}
+                      className={`size-10 rounded-md text-xl transition-colors ${
+                        value <= rating.value
+                          ? "bg-primary/15 text-primary"
+                          : "bg-muted-surface text-muted-foreground hover:text-ink"
+                      }`}
+                    >
+                      ★
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="review-title" className="text-sm font-medium">
+                  Title
+                </label>
+                <Input
+                  id="review-title"
+                  required
+                  maxLength={120}
+                  value={rating.title}
+                  onChange={(event) =>
+                    setRating((prev) => ({ ...prev, title: event.target.value }))
+                  }
+                  placeholder="Sum up your experience"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="review-content" className="text-sm font-medium">
+                  Your review
+                </label>
+                <textarea
+                  id="review-content"
+                  required
+                  minLength={10}
+                  maxLength={2000}
+                  rows={5}
+                  value={rating.content}
+                  onChange={(event) =>
+                    setRating((prev) => ({ ...prev, content: event.target.value }))
+                  }
+                  placeholder="What did you like? How could it be improved?"
+                  className="flex w-full rounded-md border border-input bg-surface px-3 py-2 text-ink placeholder:text-muted-foreground transition-colors"
+                />
+              </div>
+
+              {error ? (
+                <p role="alert" className="rounded-md border border-destructive/40 px-3 py-2 text-sm text-danger-brand">
+                  {error}
+                </p>
+              ) : null}
+              {message ? (
+                <p role="status" className="rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground">
+                  {message}
+                </p>
+              ) : null}
+
+              <Button type="submit" disabled={busy || !canReview}>
+                {busy ? "Submitting…" : "Submit review"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       )}
 
       {isBuyer && (alreadyReviewed || canReview === false) && (
-        <div className="mb-8">
-          <p>Review status would go here</p>
-        </div>
+        <Card className="mb-8 max-w-2xl">
+          <CardContent className="py-6">
+            <p className="text-sm text-muted-foreground">
+              {alreadyReviewed
+                ? "You have already reviewed this product. Only one review per buyer per product is allowed."
+                : "Reviews can only be written by buyers who have purchased this product."}
+            </p>
+          </CardContent>
+        </Card>
       )}
 
-      {/* Reviews list */}
       <div>
-        {reviews.length === 0 && !alreadyReviewed && canReview !== false ? (
-          <p>Be the first to review this product by making a purchase.</p>
-        ) : null}
-
-        {reviews.map((review) => {
-          const stars = "★★★★★".slice(0, review.rating);
-          const emptyStars = "★★★★★".slice(review.rating);
-          const isBuyerReview = review.buyerId === user?.id;
-
-          return (
-            <div key={review.id} className="border-b pb-4 pt-4 flex items-start gap-3">
-              <div className="flex gap-1">
-                {stars.split("").map(() => (
-                  <span key={Math.random()} className="text-yellow-500">
-                    ★
+        <h2 className="text-xl text-ink">Buyer reviews</h2>
+        {reviews.length === 0 ? (
+          <Card className="mt-4">
+            <CardContent className="py-10 text-center">
+              <p className="font-display text-lg text-ink">No reviews yet</p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                Be the first to review this product after making a purchase.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="mt-4 divide-y divide-line">
+            {reviews.map((review) => (
+              <div key={review.id} className="flex items-start gap-4 py-5">
+                <div
+                  aria-label={`${review.rating} out of 5 stars`}
+                  className="shrink-0 text-primary"
+                >
+                  {"★".repeat(review.rating)}
+                  <span className="text-muted-foreground">
+                    {"★".repeat(5 - review.rating)}
                   </span>
-                ))}
-                {emptyStars.split("").map(() => (
-                  <span key={Math.random()} className="text-muted-foreground">
-                    ★
-                  </span>
-                ))}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-ink">{review.title ?? "No title"}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {review.content ?? "No content"}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right text-xs text-muted-foreground">
+                  {new Date(review.createdAt).toLocaleDateString()}
+                  {review.buyerId === user?.id ? " (your review)" : ""}
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-ink truncate" style={{ maxWidth: 200 }}>
-                  {review.title ?? "No title"}
-                </p>
-                <p className="text-xs text-muted-foreground truncate" style={{ maxWidth: 300 }}>
-                  {review.content ?? "No content"}
-                </p>
-              </div>
-              <div className="text-right text-xs text-muted-foreground">
-                {new Date(review.createdAt).toLocaleDateString()}
-                {isBuyerReview && " (your review)"}
-              </div>
-            </div>
-          )
-        })}
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

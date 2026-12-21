@@ -43,8 +43,9 @@ export default function SellerOrdersPage() {
   const router = useRouter();
 
   const [orders, setOrders] = useState<SellerOrder[]>([]);
+  const [lastPage, setLastPage] = useState(1);
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [limit] = useState(10);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +75,8 @@ export default function SellerOrdersPage() {
         return;
       }
       const data = (await res.json()) as SellerOrdersPageData;
-      setOrders(data.orders);
+      setOrders(data.orders ?? []);
+      setLastPage(Math.max(1, data.lastPage ?? 1));
       setMessage(`${data.orders.length} order${data.orders.length !== 1 ? "s" : ""} loaded.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load orders.");
@@ -82,6 +84,19 @@ export default function SellerOrdersPage() {
       setBusy(false);
     }
   }, [page, limit]);
+
+  // Load the real seller order list once the session is resolved (and on page change).
+  useEffect(() => {
+    if (loading || !user || user.status === "blocked") return;
+    if (user.role !== "seller" && user.role !== "admin") return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) void loadOrders();
+    });
+    return () => {
+      active = false;
+    };
+  }, [loading, user, loadOrders]);
 
   if (loading) {
     return (
@@ -121,13 +136,30 @@ export default function SellerOrdersPage() {
   if (user.role !== "seller" && user.role !== "admin") {
     return (
       <div className="page-shell py-16">
-        <h1 className="mt-4 text-title">Seller order management</h1>
-        <p
-          role="alert"
-          className="mt-6 rounded-md border border-destructive/40 px-3 py-2 text-sm text-danger-brand"
-        >
-          Access denied. Only sellers and admins can view this page.
-        </p>
+        <div className="mx-auto max-w-xl">
+          <p className="eyebrow">Seller workspace</p>
+          <h1 className="mt-4 text-title">Seller order management</h1>
+          <Card role="alert" className="mt-8 border-destructive/40">
+            <CardHeader>
+              <CardTitle className="text-destructive">Seller access required</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Only approved sellers and admins can view seller orders. Apply once and an
+                administrator will review your studio; your application stays editable while it
+                is pending.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link href="/seller/apply">Become a seller</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/account">Back to account</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
@@ -288,32 +320,38 @@ export default function SellerOrdersPage() {
       )}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <nav>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-            >
-              Prev
-            </Button>
-            <span className="text-sm text-muted-foreground">
-              Page {page} of {Math.ceil(limit || 10 / 10)}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </nav>
+        {lastPage > 1 && (
+          <nav aria-label="Seller order pagination">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1}
+              >
+                Prev
+              </Button>
+              <span className="font-mono text-sm tabular-nums text-muted-foreground">
+                Page {page} of {lastPage}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
+                disabled={page >= lastPage}
+              >
+                Next
+              </Button>
+            </div>
+          </nav>
+        )}
         <Button
           variant="outline"
           size="sm"
-          onClick={() => router.push(`/seller/orders/${orders?.[0]?._id}`)}
+          disabled={orders.length === 0}
+          onClick={() => {
+            if (orders[0]?._id) router.push(`/seller/orders/${orders[0]._id}`);
+          }}
         >
           View order
         </Button>

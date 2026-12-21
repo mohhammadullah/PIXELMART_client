@@ -40,9 +40,8 @@ export default function DesignSystemPage() {
         <p className="eyebrow">Living reference</p>
         <h1 className="mt-4 text-title">PixelMart design system</h1>
         <p className="measure mt-4 text-muted-foreground">
-          These are the foundations Phase 1 ships: one palette, one type system and a small
-          set of accessible components. Everything here is the thing itself, not a mock of
-          an upcoming feature.
+          The palette, type system and accessible components used across PixelMart. Everything
+          here is the thing itself, not a mock of an upcoming feature.
         </p>
       </header>
 
@@ -94,7 +93,7 @@ export default function DesignSystemPage() {
                 Search products
               </label>
               <Input id="ds-search" type="search" placeholder="Search by name or tag" />
-              <p className="text-xs text-muted-foreground">Filters arrive in Phase 6.</p>
+              <p className="text-xs text-muted-foreground">Search and filters are available in the catalog.</p>
             </div>
           </div>
         </div>

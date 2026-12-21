@@ -11,6 +11,9 @@ export type SessionUser = {
 };
 
 let accessToken: string | null = null;
+// A single in-flight refresh is shared so concurrent page-level effects do not
+// each issue their own /session-token request on a cold render.
+let pendingRefresh: Promise<{ token: string; user: SessionUser } | null> | null = null;
 
 export const tokenStore = {
   get: () => accessToken,
@@ -42,11 +45,46 @@ export async function refreshSession(): Promise<{ token: string; user: SessionUs
   }
 }
 
-/** Private API calls always carry the server-issued bearer token. */
-export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+async function ensureToken(): Promise<void> {
+  if (tokenStore.get()) return;
+  if (!pendingRefresh) {
+    pendingRefresh = refreshSession().finally(() => {
+      pendingRefresh = null;
+    });
+  }
+  await pendingRefresh;
+}
+
+async function request(
+  path: string,
+  init: RequestInit,
+  allowRetry: boolean,
+): Promise<Response> {
+  // Page effects can run before SessionProvider's refresh finishes. Ensure a
+  // token first so the first private request is not sent unauthenticated.
+  await ensureToken();
+
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   const token = tokenStore.get();
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  return fetch(`${apiUrl}${path}`, { ...init, headers, credentials: "include" });
+
+  const response = await fetch(`${apiUrl}${path}`, {
+    ...init,
+    headers,
+    credentials: "include",
+  });
+
+  // A stale/expired token should be refreshed and the request replayed once.
+  if (response.status === 401 && allowRetry && tokenStore.get()) {
+    tokenStore.clear();
+    await refreshSession();
+    return request(path, init, false);
+  }
+  return response;
+}
+
+/** Private API calls always carry the server-issued bearer token. */
+export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  return request(path, init, true);
 }

@@ -1,192 +1,274 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+import { useSession } from "@/components/auth/session-provider";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch } from "@/lib/session";
 import { formatPriceCents } from "@/lib/products";
-import { useRouter } from "next/navigation";
 
 type OrderDto = {
   _id: string;
-  buyerId: string;
-  sellerId: string;
   productId: string;
   amountCents: number;
   commissionCents: number;
   sellerShareCents: number;
   status: string;
-  stripeCheckoutSessionId?: string;
-  createdAt: Date;
-  updatedAt: Date;
+  products?: Array<{ title?: string }>;
 };
 
 export default function CheckoutPage() {
+  const router = useRouter();
+  const { user, loading } = useSession();
+
   const [order, setOrder] = useState<OrderDto | null>(null);
+  const [fetching, setFetching] = useState(true);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
 
-  // Fetch the current buyer's active order (pending order)
+  const params =
+    typeof window === "undefined"
+      ? new URLSearchParams()
+      : new URLSearchParams(window.location.search);
+  const sessionId = params.get("session_id");
+  const sessionStatus = params.get("status");
+
+  // Fetch the current buyer's active (pending) order once the session is known.
   useEffect(() => {
-    async function fetchOrder() {
-      try {
-        const response = await apiFetch("/api/buyer/orders");
-        if (response.status === 401) {
-          router.replace("/sign-in");
-          return;
-        }
+    if (loading) return;
+    if (!user) {
+      router.replace("/sign-in");
+      return;
+    }
+
+    let active = true;
+    apiFetch("/api/buyer/orders?page=1&limit=50")
+      .then(async (response) => {
         if (!response.ok) throw new Error("Failed to fetch orders");
-        const data = await response.json();
-        const pendingOrders = data.orders.filter(
-          (o: { status: string }) => o.status === "pending"
-        );
-        setOrder(pendingOrders[0]);
-        setCreating(false);
-      } catch (err: unknown) {
-        setError(
-          err instanceof Error ? err.message : "Failed to fetch orders"
-        );
-        setCreating(false);
-      }
-    }
+        return (await response.json()) as { orders: OrderDto[] };
+      })
+      .then((data) => {
+        if (!active) return;
+        const pending = (data.orders ?? []).find((item) => item.status === "pending");
+        setOrder(pending ?? null);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Failed to fetch orders");
+        }
+      })
+      .finally(() => {
+        if (active) setFetching(false);
+      });
 
-    fetchOrder();
-  }, [router]);
+    return () => {
+      active = false;
+    };
+  }, [loading, user, router]);
 
-  // Check for success/cancel from URL query params (client-only)
-  const hasSessionId = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("session_id");
-  const sessionStatus = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("status") : null;
-
+  // Stripe redirects back with a result; show it briefly, then return home.
   useEffect(() => {
-    // Show success or cancel status, then redirect after 3s
-    if (hasSessionId) {
-      const timer = setTimeout(() => {
-        router.push("/");
-      }, 3000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [hasSessionId, router]);
-
-      if (error) {
-    return (
-      <div role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 text-destructive p-6 mb-6">
-        <p className="text-sm">{error}</p>
-      </div>
-    );
-  }
-
-  if (!order) {
-    return (
-      <div className="p-6">
-        No active order found. <button onClick={() => router.push("/")} className="underline">
-          Go to home
-        </button>
-      </div>
-    );
-  }
-
-  // If we have a session ID from redirect, show result
-  if (hasSessionId) {
-    return (
-      <div className="max-w-2xl mx-auto p-6">
-        <h1 className="text-2xl font-bold mb-6">Checkout Result</h1>
-
-        {sessionStatus === "payment_success" ? (
-          <div role="alert" className="rounded-xl border border-green-500 bg-green-100 text-green-900 p-4 mb-6 rounded">
-            <h2 className="font-bold text-lg">Payment Successful!</h2>
-            <p>Your payment has been received. Thank you for your purchase!</p>
-          </div>
-        ) : (
-          <div role="alert" className="rounded-xl border border-red-500 bg-red-100 text-red-900 p-4 mb-6 rounded">
-            <h2 className="font-bold text-lg">Payment Cancelled</h2>
-            <p>Your payment was cancelled. No charges were made.</p>
-          </div>
-        )}
-
-        <button onClick={() => router.push("/")} className="mt-4 inline-block px-4 py-2 bg-primary text-white rounded hover:bg-primary-dark transition-colors">
-          Return to home
-        </button>
-      </div>
-    );
-  }
+    if (!sessionId) return;
+    const timer = setTimeout(() => router.replace("/"), 6000);
+    return () => clearTimeout(timer);
+  }, [sessionId, router]);
 
   async function handlePayClick() {
+    if (!order) return;
     setCreating(true);
     setError(null);
 
     try {
       const response = await apiFetch("/api/buyer/checkout/create-session", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          productId: order!.productId,
-          amountCents: order!.amountCents,
+          productId: order.productId,
+          amountCents: order.amountCents,
         }),
       });
 
       if (!response.ok) {
-        const errData = (await response.json()) as {
-          error?: string;
-        };
-        throw new Error(errData.error ?? "Failed to create checkout session");
+        const data = (await response.json()) as { error?: string };
+        throw new Error(data.error ?? "Failed to create checkout session");
       }
 
-      const data = await response.json();
-      // Redirect to Stripe Checkout
-      window.location.href = data.url ?? "/checkout/success";
+      const data = (await response.json()) as { url?: string };
+      window.location.href = data.url ?? "/";
     } catch (err: unknown) {
       setError(
-        err instanceof Error ? err.message : "Failed to create checkout session"
+        err instanceof Error ? err.message : "Failed to create checkout session",
       );
       setCreating(false);
     }
   }
 
-  return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-6">Checkout</h1>
+  if (loading || fetching) {
+    return (
+      <div className="page-shell py-16">
+        <div className="h-5 w-32 animate-pulse rounded bg-muted-surface" />
+        <div className="mt-6 h-10 w-64 animate-pulse rounded bg-muted-surface" />
+        <div className="mt-8 max-w-2xl space-y-4">
+          <div className="h-48 animate-pulse rounded-xl bg-muted-surface" />
+          <div className="h-32 animate-pulse rounded-xl bg-muted-surface" />
+        </div>
+        <p role="status" className="sr-only">Loading checkout…</p>
+      </div>
+    );
+  }
 
-      <div className="border rounded-lg p-6 mb-6">
-        <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
-
-        <div className="space-y-4">
-          <div>
-            <p className="font-medium">Product</p>
-            <p className="mt-1">Product {order.productId}</p>
-          </div>
-
-          <div>
-            <p className="font-medium">Price</p>
-            <p className="mt-1">{formatPriceCents(order.amountCents)} ({order.amountCents}¢)</p>
-          </div>
-
-          <div>
-            <p className="font-medium">Commission (10%)</p>
-            <p className="mt-1">{formatPriceCents(order.commissionCents)} ({order.commissionCents}¢ — platform share)</p>
-          </div>
-
-          <div>
-            <p className="font-medium">Seller Share (90%)</p>
-            <p className="mt-1">{formatPriceCents(order.sellerShareCents)} ({order.sellerShareCents}¢ — seller share)</p>
-          </div>
+  if (sessionId) {
+    const success = sessionStatus === "payment_success";
+    return (
+      <div className="page-shell py-16">
+        <div className="mx-auto max-w-2xl">
+          <p className="eyebrow">Checkout result</p>
+          <h1 className="mt-4 text-title">
+            {success ? "Payment successful" : "Payment cancelled"}
+          </h1>
+          <Card className={`mt-8 border-2 ${success ? "border-mint" : "border-destructive/50"}`}>
+            <CardHeader>
+              <CardTitle>
+                {success ? "Thank you for your purchase" : "No charge was made"}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                {success
+                  ? "Your payment has been received. Your order is being prepared."
+                  : "You cancelled the payment. Your order is still pending and you can try again."}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link href="/buyer/orders">View my orders</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/">Back to home</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
+    );
+  }
 
-      <div className="border rounded-lg p-6">
-        <h2 className="text-xl font-semibold mb-4">Payment</h2>
+  if (!order) {
+    return (
+      <div className="page-shell py-16">
+        <div className="mx-auto max-w-2xl">
+          <p className="eyebrow">Secure checkout</p>
+          <h1 className="mt-4 text-title">Nothing to check out</h1>
+          <Card className="mt-8">
+            <CardHeader>
+              <CardTitle>No pending order</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                You do not have an active order. Browse the catalog, choose a product, and start
+                a secure Stripe Checkout session from its page.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link href="/explore">Explore the catalog</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/buyer/orders">View my orders</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
-        <p className="font-medium mb-4">Final Amount</p>
-        <p className="text-2xl font-bold">{formatPriceCents(order.amountCents)}</p>
+  const productTitle = order.products?.[0]?.title ?? "Your selected product";
 
-        <button
-          onClick={handlePayClick}
-          className="w-full py-3 px-4 mt-4 bg-primary text-white rounded hover:bg-primary-dark transition-colors"
-          disabled={creating}
-        >
-          {creating ? "Creating checkout session..." : "Pay with Card"}
-        </button>
+  return (
+    <div className="page-shell py-16">
+      <div className="mx-auto max-w-2xl">
+        <p className="eyebrow">Secure checkout</p>
+        <h1 className="mt-4 text-title">Checkout</h1>
+
+        {error ? (
+          <Card role="alert" className="mt-8 border-destructive/40">
+            <CardHeader>
+              <CardTitle className="text-destructive">Checkout unavailable</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">{error}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button variant="outline" onClick={() => router.refresh()}>
+                  Try again
+                </Button>
+                <Button asChild variant="ghost">
+                  <Link href="/buyer/orders">View my orders</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <>
+            <Card className="mt-8">
+              <CardHeader>
+                <CardTitle>Order summary</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <dl className="divide-y divide-line">
+                  <div className="flex items-center justify-between gap-4 py-3">
+                    <dt className="text-sm text-muted-foreground">Product</dt>
+                    <dd className="text-right text-sm font-medium text-ink">{productTitle}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 py-3">
+                    <dt className="text-sm text-muted-foreground">Price</dt>
+                    <dd className="text-right font-mono text-sm tabular-nums text-ink">
+                      {formatPriceCents(order.amountCents)}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 py-3">
+                    <dt className="text-sm text-muted-foreground">Platform commission (10%)</dt>
+                    <dd className="text-right font-mono text-sm tabular-nums text-muted-foreground">
+                      {formatPriceCents(order.commissionCents)}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 py-3">
+                    <dt className="text-sm text-muted-foreground">Seller share (90%)</dt>
+                    <dd className="text-right font-mono text-sm tabular-nums text-muted-foreground">
+                      {formatPriceCents(order.sellerShareCents)}
+                    </dd>
+                  </div>
+                </dl>
+              </CardContent>
+            </Card>
+
+            <Card className="mt-6">
+              <CardHeader>
+                <CardTitle>Payment</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">Total due today</p>
+                <p className="mt-1 font-display text-3xl font-semibold tabular-nums text-ink">
+                  {formatPriceCents(order.amountCents)}
+                </p>
+                <Button
+                  className="mt-6 w-full"
+                  size="lg"
+                  onClick={handlePayClick}
+                  disabled={creating}
+                >
+                  {creating ? "Opening secure checkout…" : "Pay with card"}
+                </Button>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Payments are processed by Stripe in test mode. No real charges are made.
+                </p>
+              </CardContent>
+            </Card>
+          </>
+        )}
       </div>
     </div>
   );
