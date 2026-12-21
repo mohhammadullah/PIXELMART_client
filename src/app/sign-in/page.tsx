@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,6 @@ export default function SignInPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!loading && user) router.replace("/account");
-  }, [loading, user, router]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,28 +33,17 @@ export default function SignInPage() {
     router.push("/account");
   }
 
-  if (!loading && user) {
-    return (
-      <div className="page-shell py-16">
-        <div className="mx-auto max-w-md">
-          <p className="eyebrow">Already signed in</p>
-          <h1 className="mt-4 text-title">You are already signed in</h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Redirecting to your dashboard…
-          </p>
-          <div className="mt-8">
-            <Button asChild>
-              <Link href="/account">Go to dashboard</Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="page-shell py-16">
       <div className="mx-auto max-w-md">
+        {!loading && user ? (
+          <p
+            role="status"
+            className="mb-6 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-muted-foreground"
+          >
+            You are already signed in as {user.name}. Signing in again will switch accounts.
+          </p>
+        ) : null}
         <h1 className="text-title">Sign in</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           Access your PixelMart account and purchases.

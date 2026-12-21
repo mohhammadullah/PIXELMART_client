@@ -1,20 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
-import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
 
 export default function BlockedPage() {
-  const router = useRouter();
-  const { signOut } = useSession();
-
-  async function handleSignOut() {
-    await signOut();
-    router.replace("/sign-in");
-  }
-
   return (
     <div className="page-shell py-24">
       <div className="mx-auto max-w-md">
@@ -25,11 +15,11 @@ export default function BlockedPage() {
           this is in error.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button size="lg" onClick={handleSignOut}>
-            Sign out
-          </Button>
           <Button asChild variant="outline" size="lg">
-            <Link href="/">Back to home</Link>
+            <Link href="/sign-in">Sign in with another account</Link>
+          </Button>
+          <Button asChild variant="ghost" size="lg">
+            <Link href="/design-system">Back to design system</Link>
           </Button>
         </div>
       </div>
