@@ -114,7 +114,7 @@ test.describe("Phase 3: RBAC and User Management - Browser Tests", () => {
 
     test("should have link back to design system", async ({ page }) => {
       await expect(page.locator("h1")).toContainText("Dashboard");
-      await page.locator('header a[href="/design-system"]').first().click();
+      await page.locator('footer a[href="/design-system"]').first().click();
       await page.waitForURL("/design-system");
       await expect(page.locator("h1")).toContainText("PixelMart design system");
     });
@@ -160,7 +160,7 @@ test.describe("Phase 3: RBAC and User Management - Browser Tests", () => {
       await expect(page.locator("text=blocked by an administrator")).toBeVisible();
     });
 
-    test("should have sign in and design system links", async ({ page }) => {
+    test("should have sign in link", async ({ page }) => {
       await page.goto("/blocked");
       await page.click('a:has-text("Sign in with another account")');
       await page.waitForURL("/sign-in");

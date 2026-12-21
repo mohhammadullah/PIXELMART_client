@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
 import Link from "next/link";
 
 import { useSession } from "@/components/auth/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ChevronDown } from "lucide-react";
 
 const ROLE_BADGE_VARIANT: Record<"admin" | "seller" | "buyer", "default" | "warning" | "success"> = {
   admin: "default",
@@ -14,6 +17,20 @@ const ROLE_BADGE_VARIANT: Record<"admin" | "seller" | "buyer", "default" | "warn
 
 export function AuthNav() {
   const { user, loading, signOut } = useSession();
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // Close the account menu on outside click.
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const onMouseDown = (event: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    return () => document.removeEventListener("mousedown", onMouseDown);
+  }, [accountMenuOpen]);
 
   if (loading) {
     return <span className="text-sm text-muted-foreground">Checking session…</span>;
@@ -32,9 +49,36 @@ export function AuthNav() {
       <Badge variant={ROLE_BADGE_VARIANT[user.role]}>
         {user.role}
       </Badge>
-      <Link href="/account" className="inline-flex min-h-11 items-center text-sm font-medium text-ink">
-        {user.name}
-      </Link>
+      <div className="relative flex items-center gap-2" ref={accountMenuRef}>
+        <Link href="/account" className="inline-flex min-h-11 items-center text-sm font-medium text-ink">
+          {user.name}
+        </Link>
+        <button
+          type="button"
+          className="inline-flex size-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-muted-surface hover:text-ink"
+          aria-label="Account menu"
+          aria-haspopup="menu"
+          aria-expanded={accountMenuOpen}
+          onClick={() => setAccountMenuOpen((open) => !open)}
+        >
+          <ChevronDown aria-hidden="true" className="size-4" />
+        </button>
+        {accountMenuOpen ? (
+          <div
+            role="menu"
+            className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-line bg-surface p-2 shadow-lg"
+          >
+            <Link
+              role="menuitem"
+              href="/account"
+              className="block rounded-md px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-muted-surface"
+              onClick={() => setAccountMenuOpen(false)}
+            >
+              Account
+            </Link>
+          </div>
+        ) : null}
+      </div>
       {user.role === "buyer" && (
         <>
           <Link

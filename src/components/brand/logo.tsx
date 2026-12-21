@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import type { MouseEventHandler } from "react";
+
 import { cn } from "@/lib/utils";
 
 export function PixelMark({ className }: { className?: string }) {
@@ -19,12 +21,13 @@ export function PixelMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, onClick }: { className?: string; onClick?: MouseEventHandler<HTMLAnchorElement> }) {
   return (
     <Link
       href="/"
       className={cn("inline-flex items-center gap-2.5 rounded-md", className)}
       aria-label="PixelMart home"
+      {...(onClick ? { onClick } : {})}
     >
       <PixelMark />
       <span className="font-display text-xl font-semibold tracking-tight text-ink">

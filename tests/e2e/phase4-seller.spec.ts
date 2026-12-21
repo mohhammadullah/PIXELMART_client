@@ -333,10 +333,10 @@ test.describe("Phase 4: Seller Application & Workspace - Browser Tests", () => {
 
       // The collapsed mobile menu must not push the page wider when opened.
       await page.setViewportSize({ width: 360, height: 900 });
-      await page.locator('summary[aria-label="Open navigation menu"]').click();
+      await page.getByRole("button", { name: /navigation menu/ }).click();
       await expect(page.locator('nav[aria-label="Mobile"]')).toBeVisible();
       await expectNoHorizontalOverflow(page, "apply form@360 with menu open");
-      await page.locator('summary[aria-label="Open navigation menu"]').click();
+      await page.getByRole("button", { name: /navigation menu/ }).click();
       await page.setViewportSize({ width: 1280, height: 900 });
 
       await page.fill("#businessName", businessName);
