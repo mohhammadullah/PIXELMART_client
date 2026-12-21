@@ -151,7 +151,7 @@ export default function AccountPage() {
               </Link>
             </Button>
             <Button asChild variant="outline" className="gap-2">
-              <Link href="/account/orders">
+              <Link href="/buyer/orders">
                 <Package className="h-4 w-4" aria-hidden="true" />
                 My orders
               </Link>
@@ -183,7 +183,7 @@ export default function AccountPage() {
               <div className="flex items-center justify-between">
                 <p className="font-display text-3xl font-semibold tabular-nums text-ink">{stats.purchaseCount}</p>
                 <Button asChild variant="ghost" size="sm" className="h-8 gap-1 text-primary">
-                  <Link href="/account/orders">View <ArrowRight className="h-3 w-3" /></Link>
+                  <Link href="/buyer/orders">View <ArrowRight className="h-3 w-3" /></Link>
                 </Button>
               </div>
             </CardContent>
@@ -297,7 +297,7 @@ export default function AccountPage() {
                     </Link>
                   </Button>
                   <Button asChild variant="outline" className="h-14 gap-2 justify-start text-left">
-                    <Link href="/account/orders">
+                    <Link href="/buyer/orders">
                       <Package className="h-5 w-5" aria-hidden="true" />
                       <span>My orders</span>
                     </Link>

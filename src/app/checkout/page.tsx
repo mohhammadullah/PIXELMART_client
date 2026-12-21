@@ -30,6 +30,10 @@ export default function CheckoutPage() {
     async function fetchOrder() {
       try {
         const response = await apiFetch("/api/buyer/orders");
+        if (response.status === 401) {
+          router.replace("/sign-in");
+          return;
+        }
         if (!response.ok) throw new Error("Failed to fetch orders");
         const data = await response.json();
         const pendingOrders = data.orders.filter(
