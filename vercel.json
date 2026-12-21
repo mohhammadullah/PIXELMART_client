@@ -1,9 +1,5 @@
 {
   "buildCommand": "next build",
   "outputDirectory": ".next",
-  "framework": "nextjs",
-  "env": {
-    "NEXT_PUBLIC_API_URL": "@vercel/nxtb-pbpxlmart-client-api-url",
-    "NEXT_PUBLIC_SITE_URL": "@vercel/nxtb-pbpxlmart-client-site-url"
-  }
+  "framework": "nextjs"
 }
