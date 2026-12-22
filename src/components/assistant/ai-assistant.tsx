@@ -39,8 +39,12 @@ const GUIDANCE_TEXT =
   "I can look up trending products, browse categories, your personalized recommendations, or explore products. Try one of the suggested questions.";
 
 function isForYouQuery(query: string): boolean {
-  const normalized = query.toLowerCase();
-  return normalized.includes("recommend") || normalized.includes("for you") || normalized.includes("your");
+  const normalized = query.toLowerCase().trim();
+  if (normalized === "your recommendations") return true;
+  // Only treat as a personalized-recommendations request when intent is clearly for the user.
+  return /\b(for you|your recommendations?|recommend(?:ation)?s? for me|recommend me|personalized recommendations?|what should i (?:buy|get))\b/.test(
+    normalized,
+  );
 }
 
 function toErrorMessage(error: unknown): string {
@@ -111,13 +115,15 @@ export function AiAssistant() {
   const buildHistory = (all: ChatMessage[]): AssistantChatTurn[] =>
     all.filter((m) => !m.pending && !m.error && m.text.trim().length > 0).slice(-10).map((m) => ({ role: m.role, content: m.text }));
 
-  const send = async (raw: string) => {
+  const send = async (raw: string, options?: { appendUser?: boolean }) => {
     const query = raw.trim();
+    const appendUser = options?.appendUser !== false;
     if (!query || busy) return;
 
     // "Your recommendations" must keep buyer guidance when user is not an eligible buyer.
-    if (isForYouQuery(query) && !sessionLoading && !isBuyer) {
-      append({ id: nextIdRef.current++, role: "user", text: query, items: [] });
+    const explicitRecommendations = query.toLowerCase().trim() === "your recommendations";
+    if (isForYouQuery(query) && !isBuyer && (!sessionLoading || explicitRecommendations)) {
+      if (appendUser) append({ id: nextIdRef.current++, role: "user", text: query, items: [] });
       append({ id: nextIdRef.current++, role: "assistant", text: "Personalized recommendations are available for buyer accounts. Sign in with a buyer account to see them.", items: [] });
       setInput("");
       return;
@@ -129,8 +135,8 @@ export function AiAssistant() {
       deterministic = await resolveCatalogQuery(query);
     } catch (error) {
       // For known intents, surface a friendly error in-chat.
-      if (/trending|categor|explore|product|recommend|for you|your/.test(query.toLowerCase())) {
-        append({ id: nextIdRef.current++, role: "user", text: query, items: [] });
+      if (/\b(trending|categor(?:y|ies)|explore|products?|recommend(?:ation)?s?|for you)\b/.test(query.toLowerCase())) {
+        if (appendUser) append({ id: nextIdRef.current++, role: "user", text: query, items: [] });
         append({ id: nextIdRef.current++, role: "assistant", text: toErrorMessage(error), items: [], error: true, query });
         setInput("");
         return;
@@ -140,9 +146,8 @@ export function AiAssistant() {
 
     // Known deterministic catalog intents (public / buyer as appropriate).
     if (deterministic) {
-      const userMsg: ChatMessage = { id: nextIdRef.current++, role: "user", text: query, items: [] };
       const pendingId = nextIdRef.current++;
-      append(userMsg);
+      if (appendUser) append({ id: nextIdRef.current++, role: "user", text: query, items: [] });
       append({ id: pendingId, role: "assistant", text: "Looking up live data...", items: [], pending: true, query });
       setInput("");
       setBusy(true);
@@ -158,16 +163,15 @@ export function AiAssistant() {
 
     // Free-form question: use real Gemini chat when signed in; otherwise show guidance.
     if (!canChat) {
-      append({ id: nextIdRef.current++, role: "user", text: query, items: [] });
+      if (appendUser) append({ id: nextIdRef.current++, role: "user", text: query, items: [] });
       append({ id: nextIdRef.current++, role: "assistant", text: GUIDANCE_TEXT, items: [] });
       setInput("");
       return;
     }
 
-    const userMsg: ChatMessage = { id: nextIdRef.current++, role: "user", text: query, items: [] };
     const pendingId = nextIdRef.current++;
     const history = buildHistory(messages);
-    append(userMsg);
+    if (appendUser) append({ id: nextIdRef.current++, role: "user", text: query, items: [] });
     append({ id: pendingId, role: "assistant", text: "Thinking...", items: [], pending: true, query });
     setInput("");
     setBusy(true);
@@ -189,7 +193,7 @@ export function AiAssistant() {
     const prevUser = [...messages].slice(0, idx).reverse().find((m) => m.role === "user");
     if (!prevUser) return;
     setMessages((prev) => prev.filter((m) => m.id !== lastError.id));
-    await send(prevUser.text);
+    await send(prevUser.text, { appendUser: false });
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
