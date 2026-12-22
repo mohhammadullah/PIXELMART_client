@@ -184,7 +184,7 @@ export default function AccountPage() {
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Orders</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Purchases</CardTitle>
               <Package className="size-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -219,26 +219,26 @@ export default function AccountPage() {
             <CardTitle>Profile information</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-6">
+            <dl className="grid gap-6">
               <div className="grid grid-cols-[1fr_2fr] gap-4 items-center">
-                <span className="text-sm font-medium text-muted-foreground">Name</span>
-                <span className="text-sm text-ink">{user.name}</span>
+                <dt className="text-sm font-medium text-muted-foreground">Name</dt>
+                <dd className="text-sm text-ink">{user.name}</dd>
               </div>
               <div className="grid grid-cols-[1fr_2fr] gap-4 items-center">
-                <span className="text-sm font-medium text-muted-foreground">Email</span>
-                <span className="text-sm text-ink break-all">{user.email}</span>
+                <dt className="text-sm font-medium text-muted-foreground">Email</dt>
+                <dd className="text-sm text-ink break-all">{user.email}</dd>
               </div>
               <div className="grid grid-cols-[1fr_2fr] gap-4 items-center">
-                <span className="text-sm font-medium text-muted-foreground">Role</span>
-                <span className="text-sm text-ink capitalize">{user.role}</span>
+                <dt className="text-sm font-medium text-muted-foreground">Role</dt>
+                <dd className="text-sm text-ink capitalize">{user.role}</dd>
               </div>
               <div className="grid grid-cols-[1fr_2fr] gap-4 items-center">
-                <span className="text-sm font-medium text-muted-foreground">Status</span>
-                <span className="inline-flex w-fit items-center rounded-full px-2 py-0.5 text-xs font-medium bg-success/10 text-success capitalize">
+                <dt className="text-sm font-medium text-muted-foreground">Status</dt>
+                <dd className="inline-flex w-fit items-center rounded-full px-2 py-0.5 text-xs font-medium bg-success/10 text-success capitalize">
                   {user.status}
-                </span>
+                </dd>
               </div>
-            </div>
+            </dl>
 
             <form
               onSubmit={onSubmit}

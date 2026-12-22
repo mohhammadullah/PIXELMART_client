@@ -235,7 +235,9 @@ export default function SellerWorkspacePage() {
             <p className="font-display text-3xl font-semibold tabular-nums text-ink">
               {formatPriceCents(overview?.financials.grossSalesCents ?? 0)}
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">From paid orders</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {(overview?.financials.paidOrders ?? 0) === 0 ? "No earnings yet" : "From paid orders"}
+            </p>
           </CardContent>
         </Card>
         <Card>

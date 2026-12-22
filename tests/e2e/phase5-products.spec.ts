@@ -84,7 +84,7 @@ test.describe("Phase 5: Product Management & Public Discovery", () => {
 
     await page.goto("/seller");
     await expect(page.locator("h1")).toContainText(businessName);
-    await page.getByRole("link", { name: "New product" }).first().click();
+    await page.getByRole("link", { name: "Add product" }).first().click();
     await page.waitForURL("/seller/products/new");
 
     const productTitle = `Editorial UI Pack ${Date.now()}`;
