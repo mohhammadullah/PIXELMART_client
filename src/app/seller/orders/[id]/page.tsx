@@ -59,7 +59,7 @@ export default function SellerOrderDetailPage() {
   useEffect(() => {
     if (!user || !orderId) return;
 
-    apiFetch(`/api/seller/orders/${orderId}`)
+    apiFetch(`/api/buyer/seller/orders/${orderId}`)
       .then((res) => {
         if (!res.ok) {
           setError("Order not found or access denied.");
@@ -302,7 +302,7 @@ export default function SellerOrderDetailPage() {
                     if (statusSelect && order) {
                       const newStatus = statusSelect.value;
                       // Trigger the status update via API
-                      apiFetch(`/api/seller/orders/${order._id}/status`, {
+                      apiFetch(`/api/buyer/seller/orders/${order._id}/status`, {
                         method: "PATCH",
                         headers: {
                           "Content-Type": "application/json",

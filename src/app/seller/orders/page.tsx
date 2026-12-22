@@ -68,17 +68,18 @@ export default function SellerOrdersPage() {
     setMessage(null);
     try {
       const res = await apiFetch(
-        `/api/seller/orders?page=${page}&limit=${limit}`,
+        `/api/buyer/seller/orders?page=${page}&limit=${limit}`,
       );
       if (!res.ok) {
         const err = (await res.json()) as { error?: string };
         setError(err.error ?? "Could not load orders.");
         return;
       }
-      const data = (await res.json()) as SellerOrdersPageData;
-      setOrders(data.orders ?? []);
+      const data = (await res.json()) as Partial<SellerOrdersPageData> & { orders?: SellerOrder[] };
+      const list = data.orders ?? [];
+      setOrders(list);
       setLastPage(Math.max(1, data.lastPage ?? 1));
-      setMessage(`${data.orders.length} order${data.orders.length !== 1 ? "s" : ""} loaded.`);
+      setMessage(`${list.length} order${list.length !== 1 ? "s" : ""} loaded.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load orders.");
     } finally {
