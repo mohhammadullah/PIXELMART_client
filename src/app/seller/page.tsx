@@ -154,9 +154,9 @@ export default function SellerWorkspacePage() {
     await loadWorkspace();
   }
 
-  if (loading || (user?.role === "seller" && workspaceLoading)) {
+  if (loading || workspaceLoading || !user || user.role !== "seller") {
     return (
-      <div className="dashboard-shell py-16" aria-busy="true">
+      <div className="dashboard-shell py-16" aria-busy="true" aria-label="Loading seller workspace">
         <div className="h-5 w-40 animate-pulse rounded bg-muted-surface" />
         <div className="mt-6 h-10 w-72 animate-pulse rounded bg-muted-surface" />
         <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -167,8 +167,6 @@ export default function SellerWorkspacePage() {
       </div>
     );
   }
-
-  if (!user || user.role !== "seller") return null;
 
   const storeName = application?.businessName ?? "Your store";
   const approvedCount = products.filter((p) => p.status === "approved").length;

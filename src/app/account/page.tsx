@@ -246,6 +246,7 @@ export default function AccountPage() {
             >
               <h3 className="text-sm font-semibold text-ink mb-4">Update display name</h3>
               <div className="flex flex-col gap-3 max-w-sm">
+                <label htmlFor="name" className="sr-only">Display name</label>
                 <Input
                   id="name"
                   name="name"
