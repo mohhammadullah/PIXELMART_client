@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -337,23 +338,24 @@ export default function SellerApplyPage() {
   const badge = STATUS_BADGE[application.status];
 
   return (
-    <div className="page-shell py-16">
-      <p className="eyebrow">Sell on PixelMart</p>
-      <h1 className="mt-4 text-title">
-        {application.status === "pending"
+    <DashboardShell
+      role={user?.role === "buyer" ? "buyer" : "seller"}
+      eyebrow="Sell on PixelMart"
+      title={
+        application.status === "pending"
           ? "Your application is under review"
           : application.status === "approved"
             ? "Application approved"
-            : "Application not approved"}
-      </h1>
-      <p className="mt-3 max-w-prose text-sm text-muted-foreground">
-        {application.status === "pending"
+            : "Application not approved"
+      }
+      description={
+        application.status === "pending"
           ? "An administrator is reviewing your application. You can edit it while it is pending."
           : application.status === "approved"
             ? "Your seller account is active. Head to the workspace to start setting up your storefront."
-            : "This application was not approved. You can update your answers and apply again."}
-      </p>
-
+            : "This application was not approved. You can update your answers and apply again."
+      }
+    >
       {message ? (
         <p role="status" className="mt-6 max-w-xl rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground">
           {message}
@@ -419,11 +421,6 @@ export default function SellerApplyPage() {
         )}
       </div>
 
-      <div className="mt-8">
-        <Button asChild variant="outline">
-          <Link href="/account">Back to account</Link>
-        </Button>
-      </div>
-    </div>
+    </DashboardShell>
   );
 }

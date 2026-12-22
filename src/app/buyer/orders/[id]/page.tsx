@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -141,9 +142,12 @@ export default function BuyerOrderDetailPage() {
   }
 
   return (
-    <div className="page-shell py-16">
-      <h1 className="mt-4 text-title">Order detail</h1>
-
+    <DashboardShell
+      role="buyer"
+      eyebrow="Order history"
+      title="Order detail"
+      description="Your purchase details and available downloads."
+    >
       <Card>
         <CardHeader>
           <CardTitle>Order #{order._id.slice(-6)}</CardTitle>
@@ -222,6 +226,6 @@ export default function BuyerOrderDetailPage() {
           ← Back to orders
         </Button>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

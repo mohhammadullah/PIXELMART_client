@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch } from "@/lib/session";
@@ -189,11 +190,13 @@ export default function CheckoutPage() {
   const productTitle = order.products?.[0]?.title ?? "Your selected product";
 
   return (
-    <div className="page-shell py-16">
-      <div className="mx-auto max-w-2xl">
-        <p className="eyebrow">Secure checkout</p>
-        <h1 className="mt-4 text-title">Checkout</h1>
-
+    <DashboardShell
+      role="buyer"
+      eyebrow="Secure checkout"
+      title="Checkout"
+      description="Stripe TEST MODE checkout. Prices are computed from persisted product records."
+    >
+      <div className="max-w-2xl">
         {error ? (
           <Card role="alert" className="mt-8 border-destructive/40">
             <CardHeader>
@@ -270,6 +273,6 @@ export default function CheckoutPage() {
           </>
         )}
       </div>
-    </div>
+    </DashboardShell>
   );
 }

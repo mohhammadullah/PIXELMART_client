@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -165,21 +166,12 @@ export default function SellerOrdersPage() {
   }
 
   return (
-    <div className="page-shell py-16">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="eyebrow">Seller workspace</p>
-          <h1 className="mt-4 text-title">My orders</h1>
-        </div>
-        <Button
-          asChild
-          variant="outline"
-          onClick={() => router.push("/seller/products/new")}
-        >
-          <Link href="/seller/products/new">New product</Link>
-        </Button>
-      </div>
-
+    <DashboardShell
+      role="seller"
+      eyebrow="Seller workspace"
+      title="My orders"
+      description="Orders containing your products, with fulfillment controls."
+    >
       {error && (
         <p
           role="alert"
@@ -356,6 +348,6 @@ export default function SellerOrdersPage() {
           View order
         </Button>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

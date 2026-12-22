@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { SellerProductForm } from "@/components/products/seller-product-form";
 import { Button } from "@/components/ui/button";
 import type { SellerProductDto } from "@/lib/products";
@@ -71,17 +72,12 @@ export default function EditSellerProductPage({
   if (!user || user.role !== "seller") return null;
 
   return (
-    <div className="page-shell py-16">
-      <div className="mb-8">
-        <Link
-          href="/seller"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-primary"
-        >
-          ← Seller workspace
-        </Link>
-        <h1 className="mt-2 text-title">Edit product</h1>
-      </div>
-
+    <DashboardShell
+      role="seller"
+      eyebrow="Seller workspace"
+      title="Edit product"
+      description="Update your listing details and resubmit for moderation when required."
+    >
       {error || !product ? (
         <div role="alert" className="max-w-xl rounded-xl border border-destructive/40 bg-surface p-6">
           <p className="text-sm text-danger-brand">{error ?? "Unable to load this product."}</p>
@@ -92,6 +88,6 @@ export default function EditSellerProductPage({
       ) : (
         <SellerProductForm mode="edit" initialProduct={product} />
       )}
-    </div>
+    </DashboardShell>
   );
 }

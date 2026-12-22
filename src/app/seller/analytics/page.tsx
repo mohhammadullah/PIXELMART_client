@@ -24,7 +24,6 @@ import {
   AnalyticsPanel,
   EmptyState,
   MetricCard,
-  PageIntro,
   PageLoadingSkeleton,
   PaginationControls,
   RankedBars,
@@ -38,6 +37,7 @@ import {
 } from "@/components/analytics/analytics-ui";
 import { useAnalyticsResource } from "@/components/analytics/use-analytics-resource";
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import {
   type AnalyticsFilterState,
@@ -149,21 +149,13 @@ export default function SellerAnalyticsPage() {
   const fulfillmentTotal = fulfillmentCounts.reduce((sum, row) => sum + row.count, 0);
 
   return (
-    <div className="page-shell py-16">
+    <DashboardShell
+      role="seller"
+      eyebrow="Seller analytics"
+      title="Store performance"
+      description="Private analytics for your own store, derived from orders that contain your products and scoped to your signed-in account. Revenue only counts paid-like orders (paid, shipped, out for delivery, delivered) with the existing 10% platform commission and 90% seller share."
+    >
       <div className="space-y-6">
-        <PageIntro
-          eyebrow="Seller analytics"
-          title="Store performance"
-          description="Private analytics for your own store, derived from orders that contain your products and scoped to your signed-in account. Revenue only counts paid-like orders (paid, shipped, out for delivery, delivered) with the existing 10% platform commission and 90% seller share."
-          actions={
-            <Button asChild size="sm">
-              <Link href="/seller/products/new">New product</Link>
-            </Button>
-          }
-          backHref="/seller"
-          backLabel="Seller workspace"
-        />
-
         <AnalyticsFilterBar
           draft={draft}
           applied={applied}
@@ -659,6 +651,6 @@ export default function SellerAnalyticsPage() {
           ) : null}
         </section>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

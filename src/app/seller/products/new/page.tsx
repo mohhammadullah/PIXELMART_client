@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { SellerProductForm } from "@/components/products/seller-product-form";
 
 export default function NewSellerProductPage() {
@@ -42,22 +42,13 @@ export default function NewSellerProductPage() {
   if (!user || user.role !== "seller") return null;
 
   return (
-    <div className="page-shell py-16">
-      <div className="mb-8">
-        <Link
-          href="/seller"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-primary"
-        >
-          ← Seller workspace
-        </Link>
-        <h1 className="mt-2 text-title">Create a digital product</h1>
-        <p className="mt-2 max-w-prose text-sm text-muted-foreground">
-          Attach your deliverable file, set pricing, and save as a draft or submit for
-          moderation review.
-        </p>
-      </div>
-
+    <DashboardShell
+      role="seller"
+      eyebrow="Seller workspace"
+      title="Create a digital product"
+      description="Attach your deliverable file, set pricing, and save as a draft or submit for moderation review."
+    >
       <SellerProductForm mode="create" />
-    </div>
+    </DashboardShell>
   );
 }

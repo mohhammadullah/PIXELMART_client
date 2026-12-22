@@ -235,9 +235,18 @@
     margin-inline: auto;
   }
 
+  .dashboard-shell {
+    width: min(100% - 2rem, 84rem);
+    margin-inline: auto;
+  }
+
   @media (min-width: 768px) {
     .page-shell {
       width: min(100% - 4rem, 72rem);
+    }
+
+    .dashboard-shell {
+      width: min(100% - 4rem, 84rem);
     }
   }
 

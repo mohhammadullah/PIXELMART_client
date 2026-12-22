@@ -71,7 +71,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-line">
       <div className="page-shell flex flex-col gap-8 py-12">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-6">
           <div className="flex flex-col gap-3 lg:col-span-2">
             <Logo />
             <p className="max-w-sm text-sm text-muted-foreground">
@@ -89,8 +89,7 @@ export function SiteFooter() {
             &copy; {year} PixelMart. All rights reserved.
           </p>
           <p className="text-sm text-muted-foreground">
-            PixelMart is a demonstration marketplace. Listings and data come from the live
-            backend.
+            Multi-vendor digital marketplace. Payments run in Stripe TEST MODE.
           </p>
         </div>
       </div>

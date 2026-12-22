@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import {
   API_URL,
   type WishlistItemDto,
@@ -139,15 +140,16 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="page-shell py-16">
-      <p className="eyebrow">Your wishlist</p>
-      <h1 className="mt-4 text-title">Saved for later</h1>
-      <p className="mt-3 max-w-prose text-sm text-muted-foreground">
-        {total === 0
+    <DashboardShell
+      role="buyer"
+      eyebrow="Your wishlist"
+      title="Saved for later"
+      description={
+        total === 0
           ? "Your wishlist is empty. Start exploring to find products you love."
-          : `${total} product${total === 1 ? "" : "s"} saved · Page ${page} of ${pages}`}
-      </p>
-
+          : `${total} product${total === 1 ? "" : "s"} saved · Page ${page} of ${pages}`
+      }
+    >
       {error && (
         <div role="alert" className="mt-6 rounded-xl border border-destructive/40 bg-surface p-6">
           <p className="text-sm text-danger-brand">{error}</p>
@@ -304,6 +306,6 @@ export default function WishlistPage() {
           ) : null}
         </>
       )}
-    </div>
+    </DashboardShell>
   );
 }

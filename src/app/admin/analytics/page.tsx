@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   DollarSign,
@@ -25,7 +24,6 @@ import {
   AnalyticsPanel,
   EmptyState,
   MetricCard,
-  PageIntro,
   PageLoadingSkeleton,
   PaginationControls,
   RankedBars,
@@ -40,6 +38,7 @@ import {
 } from "@/components/analytics/analytics-ui";
 import { useAnalyticsResource } from "@/components/analytics/use-analytics-resource";
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import {
   type AnalyticsFilterState,
@@ -133,24 +132,13 @@ export default function AdminAnalyticsPage() {
   const busy = overview.loading || sales.loading || products.loading;
 
   return (
-    <div className="page-shell py-16">
+    <DashboardShell
+      role="admin"
+      eyebrow="Admin analytics"
+      title="Marketplace analytics"
+      description="Real marketplace metrics aggregated from persisted users, products, and orders. Gross sales, commission, and seller earnings only count paid-like orders (paid, shipped, out for delivery, delivered) and always exclude pending, failed, cancelled, and expired orders."
+    >
       <div className="space-y-6">
-        <PageIntro
-          eyebrow="Admin analytics"
-          title="Marketplace analytics"
-          description="Real marketplace metrics aggregated from persisted users, products, and orders. Gross sales, commission, and seller earnings only count paid-like orders (paid, shipped, out for delivery, delivered) and always exclude pending, failed, cancelled, and expired orders."
-          actions={
-            <>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/admin/users">User management</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/admin/products">Product catalog</Link>
-              </Button>
-            </>
-          }
-        />
-
         <AnalyticsFilterBar
           draft={draft}
           applied={applied}
@@ -671,6 +659,6 @@ export default function AdminAnalyticsPage() {
           ) : null}
         </section>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowRight, Package, PlusCircle } from "lucide-react";
 
 import { useSession } from "@/components/auth/session-provider";
-import { Badge } from "@/components/ui/badge";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -30,28 +31,22 @@ type SellerApplication = {
   createdAt: string;
 };
 
+type SellerOverview = {
+  financials: {
+    grossSalesCents: number;
+    platformCommissionCents: number;
+    sellerEarningsCents: number;
+    paidOrders: number;
+  };
+  orders: { total: number; paid: number };
+};
+
 const PRODUCT_STATUS_BADGE: Record<ProductStatus, { label: string; className: string }> = {
   draft: { label: "Draft", className: "bg-muted-surface text-ink" },
   pending: { label: "Pending review", className: "bg-amber/20 text-ink" },
   approved: { label: "Approved", className: "bg-mint/15 text-ink" },
   rejected: { label: "Rejected", className: "bg-destructive/10 text-destructive" },
 };
-
-/* Product status labels for display */
-function productStatusLabel(status: ProductStatus): string {
-  switch (status) {
-    case "draft":
-      return "Draft — not yet submitted for review";
-    case "pending":
-      return "Pending — awaiting admin review";
-    case "approved":
-      return "Approved — live on marketplace";
-    case "rejected":
-      return "Rejected — review feedback provided";
-    default:
-      return "Unknown";
-  }
-}
 
 function formatDate(value: string | null | undefined): string {
   if (!value) return "";
@@ -68,6 +63,7 @@ export default function SellerWorkspacePage() {
 
   const [application, setApplication] = useState<SellerApplication | null>(null);
   const [products, setProducts] = useState<SellerProductDto[]>([]);
+  const [overview, setOverview] = useState<SellerOverview | null>(null);
   const [workspaceLoading, setWorkspaceLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -77,9 +73,10 @@ export default function SellerWorkspacePage() {
   const loadWorkspace = useCallback(async () => {
     setWorkspaceLoading(true);
     setError(null);
-    const [appRes, productsRes] = await Promise.all([
+    const [appRes, productsRes, overviewRes] = await Promise.all([
       apiFetch("/api/seller-applications/me"),
       apiFetch("/api/seller/products"),
+      apiFetch("/api/seller/analytics/overview"),
     ]);
     if (appRes.ok) {
       const appData = (await appRes.json()) as { application: SellerApplication | null };
@@ -91,6 +88,9 @@ export default function SellerWorkspacePage() {
     } else {
       const errData = (await productsRes.json()) as { error?: string };
       setError(errData.error ?? "Could not load your products.");
+    }
+    if (overviewRes.ok) {
+      setOverview((await overviewRes.json()) as SellerOverview);
     }
     setWorkspaceLoading(false);
   }, []);
@@ -156,12 +156,13 @@ export default function SellerWorkspacePage() {
 
   if (loading || (user?.role === "seller" && workspaceLoading)) {
     return (
-      <div className="page-shell py-16">
+      <div className="dashboard-shell py-16" aria-busy="true">
         <div className="h-5 w-40 animate-pulse rounded bg-muted-surface" />
         <div className="mt-6 h-10 w-72 animate-pulse rounded bg-muted-surface" />
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          <div className="h-44 animate-pulse rounded-xl bg-muted-surface" />
-          <div className="h-44 animate-pulse rounded-xl bg-muted-surface" />
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
+          <div className="h-28 animate-pulse rounded-xl bg-muted-surface" />
+          <div className="h-28 animate-pulse rounded-xl bg-muted-surface" />
+          <div className="h-28 animate-pulse rounded-xl bg-muted-surface" />
         </div>
       </div>
     );
@@ -170,35 +171,28 @@ export default function SellerWorkspacePage() {
   if (!user || user.role !== "seller") return null;
 
   const storeName = application?.businessName ?? "Your store";
+  const approvedCount = products.filter((p) => p.status === "approved").length;
+  const pendingCount = products.filter((p) => p.status === "pending").length;
 
   return (
-    <div className="page-shell py-16">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="eyebrow">Seller workspace</p>
-          <h1 className="mt-4 text-title">{storeName}</h1>
-          <p className="mt-3 max-w-prose text-sm text-muted-foreground">
-            Your storefront hub. Everything shown here comes from your real account data —
-            nothing on this page is placeholder content.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button asChild>
-            <Link href="/seller/products/new">New product</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/seller/analytics">Analytics</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/seller/apply">View application</Link>
-          </Button>
-        </div>
-      </div>
-
+    <DashboardShell
+      role="seller"
+      eyebrow="Seller workspace"
+      title={storeName}
+      description="Your listings, moderation status, and earnings from real orders."
+      actions={
+        <Button asChild>
+          <Link href="/seller/products/new" className="gap-2">
+            <PlusCircle className="h-4 w-4" aria-hidden="true" />
+            Add product
+          </Link>
+        </Button>
+      }
+    >
       {error ? (
         <p
           role="alert"
-          className="mt-6 max-w-2xl rounded-md border border-destructive/40 px-3 py-2 text-sm text-danger-brand"
+          className="rounded-md border border-destructive/40 px-3 py-2 text-sm text-danger-brand"
         >
           {error}
         </p>
@@ -206,37 +200,82 @@ export default function SellerWorkspacePage() {
       {message ? (
         <p
           role="status"
-          className="mt-6 max-w-2xl rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground"
+          className="rounded-md border border-mint/40 px-3 py-2 text-sm text-muted-foreground"
         >
           {message}
         </p>
       ) : null}
 
-      <Card className="mt-10">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total listings</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="font-display text-3xl font-semibold tabular-nums text-ink">{products.length}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{approvedCount} live · {pendingCount} in review</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Paid orders</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="font-display text-3xl font-semibold tabular-nums text-ink">
+              {overview?.financials.paidOrders ?? 0}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{overview?.orders.total ?? 0} orders total</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Gross sales</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="font-display text-3xl font-semibold tabular-nums text-ink">
+              {formatPriceCents(overview?.financials.grossSalesCents ?? 0)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">From paid orders</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Net earnings</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="font-display text-3xl font-semibold tabular-nums text-ink">
+              {formatPriceCents(overview?.financials.sellerEarningsCents ?? 0)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              After {formatPriceCents(overview?.financials.platformCommissionCents ?? 0)} platform fee (10%)
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="mt-8">
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle>Products</CardTitle>
             <CardDescription>
-              {products.length} listing{products.length === 1 ? "" : "s"} owned by your account.
+              Manage your listings and their moderation status.
             </CardDescription>
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/seller/products/new">Add listing</Link>
+          <Button asChild variant="outline" size="sm" className="gap-1">
+            <Link href="/seller/analytics">
+              View analytics <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </Button>
         </CardHeader>
         <CardContent>
           {products.length === 0 ? (
-            <div className="rounded-lg border border-line bg-muted-surface/40 p-8 text-center">
-              <p className="text-sm font-medium text-ink">No products yet</p>
+            <div className="rounded-lg border border-dashed border-line bg-muted-surface/40 p-8 text-center">
+              <Package className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
+              <p className="mt-3 text-sm font-medium text-ink">No products yet</p>
               <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                Upload a digital deliverable file and create your first listing to submit it
+                Upload a digital deliverable file to create your first listing and submit it
                 for moderation.
               </p>
-              <div className="mt-5">
-                <Button asChild size="sm">
-                  <Link href="/seller/products/new">Create your first product</Link>
-                </Button>
-              </div>
             </div>
           ) : (
             <div
@@ -353,42 +392,23 @@ export default function SellerWorkspacePage() {
         </CardContent>
       </Card>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-3">
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between gap-3">
-              <CardTitle>Store profile</CardTitle>
-              <Badge className="bg-mint/15 text-ink">Approved</Badge>
-            </div>
+            <CardTitle>Store profile</CardTitle>
             <CardDescription>
               {application
                 ? `Approved ${formatDate(application.decidedAt ?? application.createdAt)} · Applied ${formatDate(application.createdAt)}`
                 : "Your approved seller profile."}
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            {application ? (
-              <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                {application.businessDescription}
-              </p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                No store profile on file for this account.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Earnings</CardTitle>
-            <CardDescription>Sales, the 10% platform fee, and your net balance.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              No earnings yet. Balances appear here from real orders once checkout is live —
-              no figures are shown until they come from actual sales.
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+              {application?.businessDescription ?? "No store profile on file for this account."}
             </p>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/seller/apply">Review application</Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -405,16 +425,16 @@ export default function SellerWorkspacePage() {
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Role</dt>
-                <dd className="font-medium">seller</dd>
+                <dd className="font-medium capitalize">{user.role}</dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Application status</dt>
-                <dd className="font-medium">{application?.status ?? "approved"}</dd>
+                <dd className="font-medium capitalize">{application?.status ?? "approved"}</dd>
               </div>
             </dl>
           </CardContent>
         </Card>
       </div>
-    </div>
+    </DashboardShell>
   );
 }

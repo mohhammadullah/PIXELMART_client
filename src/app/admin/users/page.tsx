@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch } from "@/lib/session";
@@ -79,7 +79,7 @@ export default function AdminUsersPage() {
     setError(null);
     setMessage(null);
 
-    const response = await apiFetch(`/api/admin/users/${id}/${field}s`, {
+    const response = await apiFetch(`/api/admin/users/${id}/${field}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ [field]: value }),
@@ -108,20 +108,12 @@ export default function AdminUsersPage() {
   const pages = Math.ceil(total / limit);
 
   return (
-    <div className="page-shell py-16">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <p className="eyebrow">User management</p>
-          <h1 className="mt-1 text-title">Users</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {total} user{total !== 1 ? "s" : ""} across {pages} page{pages !== 1 ? "s" : ""}.
-          </p>
-        </div>
-        <Link href="/account" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
-          ← Back to account
-        </Link>
-      </div>
-
+    <DashboardShell
+      role="admin"
+      eyebrow="Administration"
+      title="User management"
+      description={`${total} user${total !== 1 ? "s" : ""} across ${pages} page${pages !== 1 ? "s" : ""}. Manage roles and account access.`}
+    >
       {error ? (
         <p role="alert" className="rounded-md border border-destructive/40 px-3 py-2 text-sm text-danger-brand mb-6">
           {error}
@@ -133,7 +125,7 @@ export default function AdminUsersPage() {
         </p>
       ) : null}
 
-      <Card className="max-w-2xl">
+      <Card>
         <CardHeader>
           <CardTitle>All users</CardTitle>
         </CardHeader>
@@ -261,6 +253,6 @@ export default function AdminUsersPage() {
           </CardFooter>
         )}
       </Card>
-    </div>
+    </DashboardShell>
   );
 }

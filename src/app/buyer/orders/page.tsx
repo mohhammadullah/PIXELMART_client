@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { apiFetch } from "@/lib/session";
@@ -121,17 +122,17 @@ export default function BuyerOrdersPage() {
   const totalPages = Math.ceil(total / limit);
 
   return (
-    <div className="page-shell py-16">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="eyebrow">Order history</p>
-          <h1 className="mt-4 text-title">My orders</h1>
-        </div>
-        <Button asChild variant="outline">
-          <Link href="/checkout">Place new order</Link>
+    <DashboardShell
+      role="buyer"
+      eyebrow="Order history"
+      title="My orders"
+      description="Your purchases and their fulfillment status."
+      actions={
+        <Button asChild variant="outline" size="sm">
+          <Link href="/explore">Explore products</Link>
         </Button>
-      </div>
-
+      }
+    >
       {error && (
         <p
           role="alert"
@@ -272,6 +273,6 @@ export default function BuyerOrdersPage() {
           </Button>
         </nav>
       )}
-    </div>
+    </DashboardShell>
   );
 }

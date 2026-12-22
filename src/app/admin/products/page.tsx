@@ -1,10 +1,10 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -110,32 +110,12 @@ export default function AdminProductsPage() {
   const pages = Math.ceil(total / limit);
 
   return (
-    <div className="page-shell py-16">
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="eyebrow">Moderation</p>
-          <h1 className="mt-1 text-title">Product moderation</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {total} product{total === 1 ? "" : "s"} across {Math.max(1, pages)} page
-            {pages === 1 ? "" : "s"}. Only approved products appear in public discovery.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <Link
-            href="/admin/applications"
-            className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary"
-          >
-            ← Seller applications
-          </Link>
-          <Link
-            href="/admin/users"
-            className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary"
-          >
-            User management
-          </Link>
-        </div>
-      </div>
-
+    <DashboardShell
+      role="admin"
+      eyebrow="Moderation"
+      title="Product moderation"
+      description={`${total} product${total === 1 ? "" : "s"} across ${Math.max(1, pages)} page${pages === 1 ? "" : "s"}. Only approved products appear in public discovery.`}
+    >
       {error ? (
         <p
           role="alert"
@@ -355,6 +335,6 @@ export default function AdminProductsPage() {
           </CardFooter>
         ) : null}
       </Card>
-    </div>
+    </DashboardShell>
   );
 }

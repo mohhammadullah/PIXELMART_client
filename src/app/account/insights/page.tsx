@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart, Receipt, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
+import { Receipt, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
 
 import { AnalyticsFilterBar, ExportCsvButton } from "@/components/analytics/analytics-controls";
 import {
@@ -17,7 +17,6 @@ import {
   AnalyticsPanel,
   EmptyState,
   MetricCard,
-  PageIntro,
   PageLoadingSkeleton,
   StatusBreakdown,
   StatusPill,
@@ -29,6 +28,7 @@ import {
 } from "@/components/analytics/analytics-ui";
 import { useAnalyticsResource } from "@/components/analytics/use-analytics-resource";
 import { useSession } from "@/components/auth/session-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import {
   type AnalyticsFilterState,
@@ -91,27 +91,13 @@ export default function BuyerInsightsPage() {
   const data = overview.data;
 
   return (
-    <div className="page-shell py-16">
+    <DashboardShell
+      role="buyer"
+      eyebrow="Buyer insights"
+      title="Purchase insights"
+      description="Private spending insights derived only from your own orders and wishlist. Paid spending counts paid-like orders (paid, shipped, out for delivery, delivered) and excludes pending, failed, cancelled, and expired orders. Payment credentials, seller details, and internal platform splits are never requested or shown."
+    >
       <div className="space-y-6">
-        <PageIntro
-          eyebrow="Buyer insights"
-          title="Purchase insights"
-          description="Private spending insights derived only from your own orders and wishlist. Paid spending counts paid-like orders (paid, shipped, out for delivery, delivered) and excludes pending, failed, cancelled, and expired orders. Payment credentials, seller details, and internal platform splits are never requested or shown."
-          actions={
-            <>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/account">Dashboard</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/account/wishlist">
-                  <Heart className="size-4" aria-hidden="true" />
-                  Wishlist
-                </Link>
-              </Button>
-            </>
-          }
-        />
-
         <AnalyticsFilterBar
           draft={draft}
           applied={applied}
@@ -385,6 +371,6 @@ export default function BuyerInsightsPage() {
           ) : null}
         </section>
       </div>
-    </div>
+    </DashboardShell>
   );
 }
