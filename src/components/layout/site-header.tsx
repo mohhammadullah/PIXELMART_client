@@ -83,11 +83,11 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <AuthNav />
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-md border border-line text-ink transition-colors hover:bg-muted-surface lg:hidden"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-line text-ink transition-colors hover:bg-muted-surface lg:hidden"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
