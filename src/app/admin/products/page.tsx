@@ -169,7 +169,7 @@ export default function AdminProductsPage() {
               role="region"
               aria-label="Submitted products"
               tabIndex={0}
-              className="overflow-x-auto"
+              className="min-w-0 max-w-full overflow-x-auto"
             >
               <table className="w-full border-collapse text-sm">
                 <thead>

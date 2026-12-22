@@ -181,7 +181,7 @@ export default function AdminApplicationsPage() {
               role="region"
               aria-label="Seller applications"
               tabIndex={0}
-              className="overflow-x-auto"
+              className="min-w-0 max-w-full overflow-x-auto"
             >
               <table className="w-full border-collapse text-sm">
                 <thead>

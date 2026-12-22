@@ -143,7 +143,7 @@ export default function AdminUsersPage() {
               role="region"
               aria-label="Users"
               tabIndex={0}
-              className="overflow-x-auto"
+              className="min-w-0 max-w-full overflow-x-auto"
             >
               <table className="w-full text-sm border-collapse">
                 <thead>
