@@ -161,7 +161,7 @@ test.describe("Phase 5: Product Management & Public Discovery", () => {
     await page.getByRole("link", { name: productTitle }).first().click();
     await page.waitForURL(/\/products\/editorial-ui-pack/);
     await expect(page.locator("h1")).toContainText(productTitle);
-    await expect(page.getByText("$34.00")).toBeVisible();
+    await expect(page.getByText("$34.00", { exact: true })).toBeVisible();
     await expect(page.getByText(businessName)).toBeVisible();
     await expect(page.getByText("Figma source file")).toBeVisible();
     await expect(page.getByText("ZIP").first()).toBeVisible();

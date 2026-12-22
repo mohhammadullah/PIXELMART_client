@@ -472,7 +472,7 @@ test.describe("Phase 10: AI-powered recommendations (client)", () => {
 
     await page.goto(`/products/${DEMO_PRODUCT_SLUG}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator("h1")).toContainText("Modular Dashboard Kit");
-    await expect(page.getByText("$34.00")).toBeVisible();
+    await expect(page.getByText("$34.00", { exact: true })).toBeVisible();
     await expect(page.getByText("Fixture Studio")).toBeVisible();
 
     const similar = page.getByRole("region", { name: "Similar products" });
@@ -496,7 +496,7 @@ test.describe("Phase 10: AI-powered recommendations (client)", () => {
       "Recommendations are temporarily unavailable. Please try again.",
     );
     await expect(page.locator("h1")).toContainText("Modular Dashboard Kit");
-    await expect(page.getByText("$34.00")).toBeVisible();
+    await expect(page.getByText("$34.00", { exact: true })).toBeVisible();
     await expect(page.getByText("Fixture Studio")).toBeVisible();
 
     similarMode = "success";

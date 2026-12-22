@@ -2,8 +2,10 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, Heart, Loader2 } from "lucide-react";
 
+import { useSession } from "@/components/auth/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,6 +21,7 @@ import {
   addToWishlist,
   removeFromWishlist,
 } from "@/lib/products";
+import { apiFetch } from "@/lib/session";
 
 export default function ProductDetailPage({
   params,
@@ -26,11 +29,15 @@ export default function ProductDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const router = useRouter();
+  const { user, loading: sessionLoading } = useSession();
   const [product, setProduct] = useState<PublicProductDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [inWishlist, setInWishlist] = useState(false);
   const [checking, setChecking] = useState(true);
   const [toggling, setToggling] = useState(false);
+  const [buying, setBuying] = useState(false);
+  const [buyError, setBuyError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -72,6 +79,39 @@ export default function ProductDetailPage({
       }
     }
     setToggling(false);
+  };
+
+  const handleBuy = async () => {
+    if (!product) return;
+    if (!user) {
+      router.push(`/sign-in?next=/products/${product.slug}`);
+      return;
+    }
+    setBuying(true);
+    setBuyError(null);
+    try {
+      const res = await apiFetch("/api/buyer/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product.id, quantity: 1 }),
+      });
+      if (res.status === 409) {
+        router.push("/checkout");
+        return;
+      }
+      if (res.status === 401) {
+        router.push(`/sign-in?next=/products/${product.slug}`);
+        return;
+      }
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || "Could not start checkout.");
+      }
+      router.push("/checkout");
+    } catch (err) {
+      setBuyError(err instanceof Error ? err.message : "Could not start checkout.");
+      setBuying(false);
+    }
   };
 
   if (loading) {
@@ -269,11 +309,20 @@ export default function ProductDetailPage({
               </div>
             </dl>
 
-            <div className="rounded-lg border border-line bg-muted-surface/60 p-4 text-xs text-muted-foreground">
-              <CardTitle className="text-sm text-ink">Digital delivery</CardTitle>
-              <p className="mt-1.5">
-                Deliverable files are held privately until purchase. Checkout and signed
-                downloads open in a later milestone.
+            <div className="flex flex-col gap-3">
+              <Button
+                type="button"
+                className="w-full"
+                onClick={() => void handleBuy()}
+                disabled={buying || sessionLoading}
+              >
+                {buying ? "Starting secure checkout..." : `Buy now — ${formatPriceCents(product.priceCents)}`}
+              </Button>
+              {buyError ? (
+                <p className="text-sm text-destructive" role="alert">{buyError}</p>
+              ) : null}
+              <p className="text-xs text-muted-foreground">
+                Secure Stripe test checkout. You&apos;ll confirm payment on the next step.
               </p>
             </div>
           </CardContent>
