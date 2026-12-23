@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Heart, Loader2 } from "lucide-react";
 
+import { useSession } from "@/components/auth/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -19,24 +20,30 @@ import {
 } from "@/lib/products";
 
 export function ProductCard({ product }: { product: PublicProductDto }) {
+  const { user } = useSession();
   const previewSrc = product.previewUrl ? `${API_URL}${product.previewUrl}` : null;
   const [inWishlist, setInWishlist] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const [wishlistChecked, setWishlistChecked] = useState(false);
   const [toggling, setToggling] = useState(false);
+  const canUseWishlist = user?.role === "buyer";
 
   useEffect(() => {
+    if (!canUseWishlist) return;
     let active = true;
-    checkWishlist(product.id).then((result) => {
+    void checkWishlist(product.id).then((result) => {
       if (!active) return;
       setInWishlist(result.inWishlist);
-      setChecking(false);
+      setWishlistChecked(true);
     });
     return () => {
       active = false;
     };
-  }, [product.id]);
+  }, [product.id, canUseWishlist]);
+
+  const checking = canUseWishlist && !wishlistChecked;
 
   const handleToggleWishlist = async () => {
+    if (!canUseWishlist) return;
     setToggling(true);
     if (inWishlist) {
       const result = await removeFromWishlist(product.id);
@@ -90,28 +97,30 @@ export function ProductCard({ product }: { product: PublicProductDto }) {
           )}
         </Link>
         {/* Wishlist button overlay on image (kept outside the link for valid, accessible markup) */}
-        <div className="absolute top-2 right-2 z-10">
-          <Button
-            variant="ghost"
-            size="icon"
-            className={`h-8 w-8 rounded-full ${
-              inWishlist ? "text-danger-brand hover:bg-danger-brand/10" : "text-muted-foreground hover:bg-muted-foreground/10"
-            } ${checking || toggling ? "opacity-50 pointer-events-none" : ""}`}
-            onClick={handleToggleWishlist}
-            disabled={checking || toggling}
-            aria-label={inWishlist ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
-            aria-pressed={inWishlist}
-          >
-            {toggling ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Heart
-                className={`h-4 w-4 ${inWishlist ? "fill-current" : ""}`}
-                aria-hidden="true"
-              />
-            )}
-          </Button>
-        </div>
+        {canUseWishlist ? (
+          <div className="absolute top-2 right-2 z-10">
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`h-8 w-8 rounded-full ${
+                inWishlist ? "text-danger-brand hover:bg-danger-brand/10" : "text-muted-foreground hover:bg-muted-foreground/10"
+              } ${checking || toggling ? "opacity-50 pointer-events-none" : ""}`}
+              onClick={handleToggleWishlist}
+              disabled={checking || toggling}
+              aria-label={inWishlist ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
+              aria-pressed={inWishlist}
+            >
+              {toggling ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Heart
+                  className={`h-4 w-4 ${inWishlist ? "fill-current" : ""}`}
+                  aria-hidden="true"
+                />
+              )}
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       <CardHeader className="pb-2">
