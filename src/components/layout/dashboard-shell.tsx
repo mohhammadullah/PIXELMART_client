@@ -15,6 +15,7 @@ import {
   Settings,
   Shield,
   ShoppingBag,
+  ShoppingCart,
   Sparkles,
   Store,
   TrendingUp,
@@ -53,6 +54,7 @@ const NAV_BY_ROLE: Record<DashboardRole, NavGroup> = {
     items: [
       { label: "Overview", href: "/account", icon: LayoutDashboard },
       { label: "My orders", href: "/buyer/orders", icon: Package },
+      { label: "Cart", href: "/cart", icon: ShoppingCart },
       { label: "Wishlist", href: "/account/wishlist", icon: Heart },
       { label: "Insights", href: "/account/insights", icon: TrendingUp },
       { label: "Become a seller", href: "/seller/apply", icon: Store },

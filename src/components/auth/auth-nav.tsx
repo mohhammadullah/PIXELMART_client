@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ShoppingCart } from "lucide-react";
 
 import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,16 @@ export function AuthNav() {
 
   return (
     <div className="flex items-center gap-2">
+      {user.role === "buyer" ? (
+        <Link
+          href="/cart"
+          aria-label="Cart"
+          title="Cart"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[#D1FAE5] bg-white text-[#064E3B] transition-colors hover:bg-[#D1FAE5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+        >
+          <ShoppingCart className="size-4" aria-hidden="true" />
+        </Link>
+      ) : null}
       <Link
         href="/account"
         className="inline-flex min-h-10 items-center rounded-full border border-[#D1FAE5] bg-white px-3 text-sm font-medium text-[#064E3B] transition-colors hover:bg-[#D1FAE5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"

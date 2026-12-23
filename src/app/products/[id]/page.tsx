@@ -21,6 +21,7 @@ import {
   addToWishlist,
   removeFromWishlist,
 } from "@/lib/products";
+import { addToCart, readCart } from "@/lib/cart";
 import { apiFetch } from "@/lib/session";
 
 export default function ProductDetailPage({
@@ -38,8 +39,11 @@ export default function ProductDetailPage({
   const [toggling, setToggling] = useState(false);
   const [buying, setBuying] = useState(false);
   const [buyError, setBuyError] = useState<string | null>(null);
+  const [cartAdded, setCartAdded] = useState(false);
   const canUseWishlist = user?.role === "buyer";
   const checking = canUseWishlist && !wishlistChecked;
+  const inCart =
+    cartAdded || (user?.role === "buyer" && product ? readCart(user.id).some((item) => item.productId === product.id) : false);
 
   useEffect(() => {
     let active = true;
@@ -64,7 +68,7 @@ export default function ProductDetailPage({
     return () => {
       active = false;
     };
-  }, [product?.id, canUseWishlist]);
+  }, [product, canUseWishlist]);
 
   const handleToggleWishlist = async () => {
     if (!product || !canUseWishlist) return;
@@ -81,6 +85,20 @@ export default function ProductDetailPage({
       }
     }
     setToggling(false);
+  };
+
+  const handleAddToCart = () => {
+    if (!product) return;
+    if (!user) {
+      router.push(`/sign-in?next=/products/${product.slug}`);
+      return;
+    }
+    if (user.role !== "buyer") {
+      setBuyError("Only buyer accounts can use the cart.");
+      return;
+    }
+    addToCart(user.id, product.id);
+    setCartAdded(true);
   };
 
   const handleBuy = async () => {
@@ -322,6 +340,20 @@ export default function ProductDetailPage({
               >
                 {buying ? "Starting secure checkout..." : `Buy now — ${formatPriceCents(product.priceCents)}`}
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={handleAddToCart}
+                disabled={sessionLoading}
+              >
+                {inCart ? "In cart" : "Add to cart"}
+              </Button>
+              {inCart ? (
+                <p className="text-xs text-muted-foreground">
+                  <Link href="/cart" className="text-primary underline underline-offset-4">View cart</Link>
+                </p>
+              ) : null}
               {buyError ? (
                 <p className="text-sm text-destructive" role="alert">{buyError}</p>
               ) : null}

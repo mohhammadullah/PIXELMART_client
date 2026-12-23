@@ -18,6 +18,7 @@ const accountLinks: FooterLinkItem[] = [
   { label: "Sign in", href: "/sign-in" },
   { label: "Create account", href: "/sign-up" },
   { label: "My account", href: "/account" },
+  { label: "Cart", href: "/cart" },
   { label: "My orders", href: "/buyer/orders" },
 ];
 
