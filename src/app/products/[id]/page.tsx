@@ -34,10 +34,12 @@ export default function ProductDetailPage({
   const [product, setProduct] = useState<PublicProductDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [inWishlist, setInWishlist] = useState(false);
-  const [checking, setChecking] = useState(true);
+  const [wishlistChecked, setWishlistChecked] = useState(false);
   const [toggling, setToggling] = useState(false);
   const [buying, setBuying] = useState(false);
   const [buyError, setBuyError] = useState<string | null>(null);
+  const canUseWishlist = user?.role === "buyer";
+  const checking = canUseWishlist && !wishlistChecked;
 
   useEffect(() => {
     let active = true;
@@ -52,20 +54,20 @@ export default function ProductDetailPage({
   }, [id]);
 
   useEffect(() => {
-    if (!product) return;
+    if (!product || !canUseWishlist) return;
     let active = true;
-    checkWishlist(product.id).then((result) => {
+    void checkWishlist(product.id).then((result) => {
       if (!active) return;
       setInWishlist(result.inWishlist);
-      setChecking(false);
+      setWishlistChecked(true);
     });
     return () => {
       active = false;
     };
-  }, [product?.id]);
+  }, [product?.id, canUseWishlist]);
 
   const handleToggleWishlist = async () => {
-    if (!product) return;
+    if (!product || !canUseWishlist) return;
     setToggling(true);
     if (inWishlist) {
       const result = await removeFromWishlist(product.id);
@@ -245,26 +247,28 @@ export default function ProductDetailPage({
                 <Badge variant="default">{product.category.name}</Badge>
               ) : null}
               <Badge variant="success">Approved release</Badge>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`h-8 w-8 rounded-full ${
-                  inWishlist ? "text-danger-brand hover:bg-danger-brand/10" : "text-muted-foreground hover:bg-muted-foreground/10"
-                } ${checking || toggling ? "opacity-50 pointer-events-none" : ""}`}
-                onClick={handleToggleWishlist}
-                disabled={checking || toggling}
-                aria-label={inWishlist ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
-                aria-pressed={inWishlist}
-              >
-                {toggling ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Heart
-                    className={`h-4 w-4 ${inWishlist ? "fill-current" : ""}`}
-                    aria-hidden="true"
-                  />
-                )}
-              </Button>
+              {canUseWishlist ? (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={`h-8 w-8 rounded-full ${
+                    inWishlist ? "text-danger-brand hover:bg-danger-brand/10" : "text-muted-foreground hover:bg-muted-foreground/10"
+                  } ${checking || toggling ? "opacity-50 pointer-events-none" : ""}`}
+                  onClick={handleToggleWishlist}
+                  disabled={checking || toggling}
+                  aria-label={inWishlist ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
+                  aria-pressed={inWishlist}
+                >
+                  {toggling ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Heart
+                      className={`h-4 w-4 ${inWishlist ? "fill-current" : ""}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                </Button>
+              ) : null}
             </div>
             <h1 className="mt-3 text-title">{product.title}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{product.summary}</p>
