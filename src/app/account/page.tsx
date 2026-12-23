@@ -299,7 +299,7 @@ export default function AccountPage() {
                   <Link key={order.id} href={`/buyer/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-muted-surface/50">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-ink">
-                        {order.items[0]?.productTitle ?? "Order"}{order.items.length > 1 ? ` +${order.items.length - 1} more` : ""}
+                        {order.items?.[0]?.productTitle ?? "Order"}{(order.items?.length ?? 0) > 1 ? ` +${(order.items?.length ?? 0) - 1} more` : ""}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">{formatDate(order.createdAt)}</p>
                     </div>
