@@ -229,18 +229,12 @@ test.describe("Phase 10: AI-powered recommendations (client)", () => {
     page,
   }) => {
     await page.goto("/");
-    await expect(page.locator("h1")).toContainText("Digital craft deserves a better shelf");
+    await expect(page.locator("h1")).toContainText("Digital products, presented with craft.");
 
-    const forYou = page.getByRole("region", { name: "Recommended for you" });
-    await expect(forYou).toBeVisible();
-    await expect(forYou.getByText("Sign in for personalized picks")).toBeVisible();
-    await expect(forYou.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
-    await expect(forYou.getByRole("link", { name: "Create buyer account" })).toHaveAttribute(
-      "href",
-      "/sign-up",
-    );
-    await expect(forYou.getByText("Personalized", { exact: true })).toHaveCount(0);
-    await expect(forYou.getByRole("link", { name: /Modular Dashboard Kit/ })).toHaveCount(0);
+    // Visitor homepage does not show buyer-personalized "For you" block.
+    await expect(page.getByRole("region", { name: "Recommended for you" })).toHaveCount(0);
+    await expect(page.getByText("Personalized", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Modular Dashboard Kit/ })).toHaveCount(0);
 
     // Trending is public and catalog-wide; it never claims personalization.
     const trending = page.getByRole("region", { name: "Trending now" });
@@ -371,7 +365,7 @@ test.describe("Phase 10: AI-powered recommendations (client)", () => {
 
     const email = uniqueEmail("p10dash", testInfo);
     await signUp(page, email, "P10 Dashboard Buyer");
-    await expect(page.locator("h1")).toContainText("Dashboard");
+    await expect(page.locator("h1")).toContainText("Welcome back");
 
     const forYou = page.getByRole("region", { name: "Recommended for you" });
     await expect(forYou.getByRole("alert")).toContainText(
@@ -379,8 +373,8 @@ test.describe("Phase 10: AI-powered recommendations (client)", () => {
     );
 
     // Existing dashboard stats stay functional when recommendations fail.
-    await expect(page.getByText("Wishlist items")).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText("Purchases", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Wishlist" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("heading", { name: "Purchases" })).toBeVisible();
 
     forYouMode = "empty";
     await forYou.getByRole("button", { name: "Retry" }).click();
@@ -392,7 +386,7 @@ test.describe("Phase 10: AI-powered recommendations (client)", () => {
 
     forYouMode = "success";
     await page.reload();
-    await expect(page.locator("h1")).toContainText("Dashboard");
+    await expect(page.locator("h1")).toContainText("Welcome back");
     const reloaded = page.getByRole("region", { name: "Recommended for you" });
     await expect(reloaded.getByText("Personalized", { exact: true })).toBeVisible({
       timeout: 15000,
@@ -608,7 +602,7 @@ test.describe("Phase 10: AI-powered recommendations (client)", () => {
     const buyerEmail = uniqueEmail("p10buyer", testInfo);
     await signUp(page, buyerEmail, "P10 Buyer");
     await expect(page).toHaveURL("/account");
-    await expect(page.locator("h1")).toContainText("Dashboard");
+    await expect(page.locator("h1")).toContainText("Welcome back");
 
     const coldStart = page.getByRole("region", { name: "Recommended for you" });
     await expect(coldStart.getByText("Popular picks", { exact: true })).toBeVisible({
@@ -650,7 +644,7 @@ test.describe("Phase 10: AI-powered recommendations (client)", () => {
 
     // Dashboard now reflects real wishlist-derived personalization and recent categories.
     await page.goto("/account");
-    await expect(page.locator("h1")).toContainText("Dashboard");
+    await expect(page.locator("h1")).toContainText("Welcome back");
     const personalized = page.getByRole("region", { name: "Recommended for you" });
     await expect(personalized.getByText("Personalized", { exact: true })).toBeVisible({
       timeout: 15000,
@@ -667,6 +661,6 @@ test.describe("Phase 10: AI-powered recommendations (client)", () => {
     await expect(personalized.getByText("Popular picks", { exact: true })).toHaveCount(0);
 
     await expectNoHorizontalOverflow(page);
-    await expect(page.locator("h1")).toContainText("Dashboard");
+    await expect(page.locator("h1")).toContainText("Welcome back");
   });
 });

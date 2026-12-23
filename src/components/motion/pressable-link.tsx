@@ -9,6 +9,7 @@ type PressableLinkProps = {
   children: React.ReactNode;
   variant?: "default" | "outline" | "ghost" | "link";
   size?: "default" | "lg";
+  className?: string;
 };
 
 /**
@@ -20,6 +21,7 @@ export function PressableLink({
   children,
   variant = "default",
   size = "default",
+  className,
 }: PressableLinkProps) {
   const reduceMotion = useReducedMotion();
 
@@ -29,7 +31,7 @@ export function PressableLink({
       {...(reduceMotion ? {} : { whileTap: { scale: 0.98 } })}
       transition={{ duration: 0.12 }}
     >
-      <Button asChild variant={variant} size={size}>
+      <Button asChild variant={variant} size={size} className={className}>
         <a href={href}>{children}</a>
       </Button>
     </motion.div>

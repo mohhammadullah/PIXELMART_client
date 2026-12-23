@@ -179,12 +179,20 @@ export default function SellerWorkspacePage() {
       title={storeName}
       description="Your listings, moderation status, and earnings from real orders."
       actions={
-        <Button asChild>
-          <Link href="/seller/products/new" className="gap-2">
-            <PlusCircle className="h-4 w-4" aria-hidden="true" />
-            Add product
-          </Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/seller/orders">Orders</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/seller/analytics">Analytics</Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link href="/seller/products/new" className="gap-2">
+              <PlusCircle className="h-4 w-4" aria-hidden="true" />
+              Add product
+            </Link>
+          </Button>
+        </div>
       }
     >
       {error ? (

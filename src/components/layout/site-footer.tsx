@@ -9,15 +9,16 @@ type FooterLinkItem = {
 };
 
 const exploreLinks: FooterLinkItem[] = [
-  { label: "Explore", href: "/explore" },
+  { label: "All products", href: "/explore" },
   { label: "Categories", href: "/categories" },
   { label: "AI Assistant", href: "/assistant" },
 ];
 
-const buyerHelpLinks: FooterLinkItem[] = [
+const accountLinks: FooterLinkItem[] = [
   { label: "Sign in", href: "/sign-in" },
-  { label: "Account", href: "/account" },
-  { label: "Buyer orders", href: "/buyer/orders" },
+  { label: "Create account", href: "/sign-up" },
+  { label: "My account", href: "/account" },
+  { label: "My orders", href: "/buyer/orders" },
 ];
 
 const sellerLinks: FooterLinkItem[] = [
@@ -28,23 +29,18 @@ const sellerLinks: FooterLinkItem[] = [
 
 const platformLinks: FooterLinkItem[] = [
   { label: "Design system", href: "/design-system" },
-  {
-    label: "Repository",
-    href: "https://github.com/mohhammadullah/PIXELMART_client",
-    external: true,
-  },
 ];
 
-function FooterLink({ label, href }: { label: string; href: string }) {
-  if (href.startsWith("http")) {
+function FooterLink({ label, href, external }: FooterLinkItem) {
+  if (external || href.startsWith("http")) {
     return (
-      <a href={href} target="_blank" rel="noreferrer" className="hover:text-ink">
+      <a href={href} target="_blank" rel="noreferrer" className="text-sm text-muted-foreground transition-colors hover:text-ink">
         {label}
       </a>
     );
   }
   return (
-    <Link href={href} className="hover:text-ink">
+    <Link href={href} className="text-sm text-muted-foreground transition-colors hover:text-ink">
       {label}
     </Link>
   );
@@ -54,10 +50,10 @@ function FooterSection({ title, links }: { title: string; links: FooterLinkItem[
   return (
     <nav aria-label={title}>
       <h2 className="text-sm font-semibold text-ink">{title}</h2>
-      <ul className="mt-3 flex flex-col gap-2">
+      <ul className="mt-4 flex flex-col gap-3">
         {links.map((link) => (
-          <li key={link.href}>
-            <FooterLink label={link.label} href={link.href} />
+          <li key={`${link.href}-${link.label}`}>
+            <FooterLink {...link} />
           </li>
         ))}
       </ul>
@@ -69,27 +65,34 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="page-shell flex flex-col gap-8 py-12">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="flex flex-col gap-3 lg:col-span-2">
+    <footer className="border-t border-line bg-surface">
+      <div className="page-shell py-12 md:py-16">
+        <div className="grid gap-10 lg:grid-cols-[1.2fr_2fr]">
+          <div className="max-w-sm">
             <Logo />
-            <p className="max-w-sm text-sm text-muted-foreground">
-              A curated marketplace for independent digital makers. Every listing is
-              reviewed before it reaches the shelf.
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              A curated marketplace for independent digital makers. Discover approved UI kits,
+              templates, fonts, and tools — or build a storefront of your own.
             </p>
+            <div className="mt-6 inline-flex items-center rounded-full border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              Payments currently run in Stripe test mode
+            </div>
           </div>
-          <FooterSection title="Explore" links={exploreLinks} />
-          <FooterSection title="Buyer Help" links={buyerHelpLinks} />
-          <FooterSection title="Seller" links={sellerLinks} />
-          <FooterSection title="Platform" links={platformLinks} />
+
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <FooterSection title="Marketplace" links={exploreLinks} />
+            <FooterSection title="Account" links={accountLinks} />
+            <FooterSection title="Sellers" links={sellerLinks} />
+            <FooterSection title="Platform" links={platformLinks} />
+          </div>
         </div>
-        <div className="flex flex-col gap-2 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+
+        <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
             &copy; {year} PixelMart. All rights reserved.
           </p>
           <p className="text-sm text-muted-foreground">
-            Multi-vendor digital marketplace. Payments run in Stripe TEST MODE.
+            Built for independent digital creators and buyers.
           </p>
         </div>
       </div>

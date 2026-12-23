@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
-
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 
 import { AuthNav } from "@/components/auth/auth-nav";
 import { Logo } from "@/components/brand/logo";
@@ -27,8 +27,8 @@ function isLinkActive(pathname: string, href: string): boolean {
 
 function linkClassName(active: boolean): string {
   return [
-    "inline-flex min-h-11 items-center gap-1 text-sm font-medium transition-colors",
-    active ? "text-ink" : "text-muted hover:text-ink",
+    "inline-flex min-h-11 items-center text-sm font-medium transition-colors",
+    active ? "text-ink" : "text-muted-foreground hover:text-ink",
   ].join(" ");
 }
 
@@ -37,7 +37,6 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
 
-  // Close the mobile menu on outside click.
   useEffect(() => {
     if (!menuOpen) return;
     const onMouseDown = (event: MouseEvent) => {
@@ -49,7 +48,6 @@ export function SiteHeader() {
     return () => document.removeEventListener("mousedown", onMouseDown);
   }, [menuOpen]);
 
-  // Close the mobile menu with the Escape key (keyboard accessibility).
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -62,32 +60,41 @@ export function SiteHeader() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur-sm"
+      className="sticky top-0 z-40 border-b border-line/80 bg-canvas/92 backdrop-blur-md"
     >
       <div className="page-shell flex h-16 items-center justify-between gap-4">
-        <Logo onClick={() => setMenuOpen(false)} />
+        <div className="flex items-center gap-8">
+          <Logo onClick={() => setMenuOpen(false)} />
+          <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
+            {links.map((link) => {
+              const active = isLinkActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={linkClassName(active)}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
-        <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
-          {links.map((link) => {
-            const active = isLinkActive(pathname, link.href);
-            return (
-              <a
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={linkClassName(active)}
-              >
-                {link.label}
-              </a>
-            );
-          })}
-        </nav>
-
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <Link
+            href="/explore"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted-surface hover:text-ink"
+            aria-label="Search products"
+            title="Search products"
+          >
+            <Search className="size-5" aria-hidden="true" />
+          </Link>
           <AuthNav />
           <button
             type="button"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-line text-ink transition-colors hover:bg-muted-surface lg:hidden"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-line text-ink transition-colors hover:bg-muted-surface lg:hidden"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
@@ -102,22 +109,35 @@ export function SiteHeader() {
         <nav
           id="mobile-nav"
           aria-label="Mobile"
-          className="border-t border-line bg-canvas p-4 lg:hidden"
+          className="border-t border-line bg-canvas px-4 py-3 lg:hidden"
         >
-          {links.map((link) => {
-            const active = isLinkActive(pathname, link.href);
-            return (
-              <a
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className="min-h-11 rounded-md px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-muted-surface"
-                onClick={() => setMenuOpen(false)}
-              >
-                {link.label}
-              </a>
-            );
-          })}
+          <div className="grid gap-1">
+            {links.map((link) => {
+              const active = isLinkActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={[
+                    "inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors",
+                    active ? "bg-violet-soft text-ink" : "text-muted-foreground hover:bg-muted-surface hover:text-ink",
+                  ].join(" ")}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+            <Link
+              href="/explore"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted-surface hover:text-ink"
+              onClick={() => setMenuOpen(false)}
+            >
+              <Search className="size-4" aria-hidden="true" />
+              Search products
+            </Link>
+          </div>
         </nav>
       ) : null}
     </header>

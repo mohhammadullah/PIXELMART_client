@@ -25,6 +25,7 @@ export function ProductCard({ product }: { product: PublicProductDto }) {
   const [inWishlist, setInWishlist] = useState(false);
   const [wishlistChecked, setWishlistChecked] = useState(false);
   const [toggling, setToggling] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const canUseWishlist = user?.role === "buyer";
 
   useEffect(() => {
@@ -66,11 +67,13 @@ export function ProductCard({ product }: { product: PublicProductDto }) {
           href={`/products/${product.slug}`}
           className="block aspect-[4/3] w-full overflow-hidden border-b border-line bg-muted-surface focus-visible:outline-offset-[-2px]"
         >
-          {previewSrc ? (
+          {previewSrc && !imgFailed ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={previewSrc}
               alt={product.title}
+              loading="lazy"
+              onError={() => setImgFailed(true)}
               className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-95"
             />
           ) : (

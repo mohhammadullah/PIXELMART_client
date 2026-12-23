@@ -74,6 +74,9 @@ export function ForYouRecommendations({ variant, limit = 6 }: ForYouRecommendati
   const retry = () => setNonce((value) => value + 1);
 
   if (!sessionLoading && !isBuyer) {
+    if (variant === "home") {
+      return null;
+    }
     if (userStatus === "blocked") {
       return (
         <RecommendationSection
