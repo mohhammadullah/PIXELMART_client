@@ -30,23 +30,31 @@ export function AuthNav() {
   const label = `Open ${user.name} profile`;
 
   return (
-    <Link
-      href="/account"
-      aria-label={label}
-      title={user.name}
-      className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#D1FAE5] bg-[#D1FAE5] text-sm font-semibold text-[#064E3B] transition-colors hover:bg-[#A7F3D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
-    >
-      {user.image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={user.image}
-          alt=""
-          className="h-full w-full object-cover"
-          referrerPolicy="no-referrer"
-        />
-      ) : (
-        <span aria-hidden="true">{initials(user.name)}</span>
-      )}
-    </Link>
+    <div className="flex items-center gap-2">
+      <Link
+        href="/account"
+        className="inline-flex min-h-10 items-center rounded-full border border-[#D1FAE5] bg-white px-3 text-sm font-medium text-[#064E3B] transition-colors hover:bg-[#D1FAE5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+      >
+        Dashboard
+      </Link>
+      <Link
+        href="/account"
+        aria-label={label}
+        title={user.name}
+        className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#D1FAE5] bg-[#D1FAE5] text-sm font-semibold text-[#064E3B] transition-colors hover:bg-[#A7F3D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+      >
+        {user.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={user.image}
+            alt=""
+            className="h-full w-full object-cover"
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <span aria-hidden="true">{initials(user.name)}</span>
+        )}
+      </Link>
+    </div>
   );
 }
