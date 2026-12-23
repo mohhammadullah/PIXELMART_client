@@ -36,7 +36,7 @@ export default function AdminUsersPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [saving, setSaving] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -44,18 +44,22 @@ export default function AdminUsersPage() {
   const loadUsers = useCallback(async () => {
     setBusy(true);
     setError(null);
-    const response = await apiFetch(
-      `/api/admin/users?page=${page}&limit=${limit}`,
-    );
-    const data = (await response.json()) as ListResponse & { error?: string };
-    if (!response.ok) {
-      setError(data.error ?? "Could not load users.");
+    try {
+      const response = await apiFetch(
+        `/api/admin/users?page=${page}&limit=${limit}`,
+      );
+      const data = (await response.json()) as ListResponse & { error?: string };
+      if (!response.ok) {
+        setError(data.error ?? "Could not load users.");
+        return;
+      }
+      setUsers(Array.isArray(data.users) ? data.users : []);
+      setTotal(typeof data.total === "number" ? data.total : 0);
+    } catch {
+      setError("Could not load users.");
+    } finally {
       setBusy(false);
-      return;
     }
-    setUsers(data.users);
-    setTotal(data.total);
-    setBusy(false);
   }, [page, limit]);
 
   useEffect(() => {
@@ -67,7 +71,7 @@ export default function AdminUsersPage() {
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadUsers();
+    void loadUsers();
   }, [loading, user, router, loadUsers]);
 
   async function patchUser(
