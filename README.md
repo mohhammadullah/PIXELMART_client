@@ -1,39 +1,99 @@
 # PixelMart Client
 
-Frontend for the PixelMart digital-product marketplace. Phase 1 establishes the
-Next.js App Router scaffold, strict TypeScript, Tailwind CSS v4, a shadcn-style
-component foundation, Framer Motion, Lucide icons and the brand design system.
+PixelMart is a digital-product marketplace web app (academic/demo project) where buyers can discover and purchase digital products, sellers can apply and manage listings, and admins can moderate marketplace operations. This repository contains the Next.js frontend.
 
-## Scripts
+## Live Deployment
 
-| Command | Purpose |
+- Production client: https://pixelmart-client-eight.vercel.app
+- Production API: https://pixelmart-server-b1vu.onrender.com
+- Client repository: https://github.com/mohhammadullah/PIXELMART_client
+- Server repository: https://github.com/mohhammadullah/PIXELMART_server
+
+## Technologies (from `package.json`)
+
+| Area | Package / stack |
 |---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
-| `npm run lint` | ESLint |
-| `npm run type-check` | TypeScript strict check |
+| Framework | Next.js `16.5.3` (App Router), React `19.3.0`, React DOM `19.3.0` |
+| Language | TypeScript `^5.7.2` (strict) |
+| Styling | Tailwind CSS `^4.3.5`, `@tailwindcss/postcss`, `tailwind-merge`, `clsx`, `class-variance-authority` |
+| UI primitives/icons | `@radix-ui/react-slot`, `lucide-react`, `framer-motion` |
+| Auth client | `better-auth` (client integration) |
+| Testing (installed) | `@playwright/test`, `playwright` (E2E specs under `tests/e2e`) |
+| Tooling | ESLint (`eslint`, `eslint-config-next`) |
 
-## Local setup
+## Implemented Features
 
+- **Public marketplace & exploration:** Home page, Explore catalog, category pages, product detail pages, and AI assistant page.
+- **Search/filter/sort/pagination:** Explore page supports search, category filter, min/max price inputs, sort (`newest`, `price-asc`, `price-desc`), page size, and pagination (backed by API query params).
+- **Product detail & preview:** Product detail shows metadata, preview image (when available), tags, seller/format/size/rating, wishlist action (buyer), buy-now action, and add-to-cart action.
+- **Buyer cart (local, per-user):** `/cart` stores cart item IDs in browser `localStorage` keyed by the signed-in user. Supports add, duplicate prevention, remove, fixed quantity 1 (digital products), subtotal/discount/final total display, empty state, continue shopping, and proceed-to-checkout.
+  - **Per-item checkout limitation (disclosed):** the existing order/Stripe checkout flow is single-product. Cart can hold multiple items, but checkout starts one available digital item at a time (server revalidates price/status/approval before order creation).
+- **Authentication & role-aware navigation:** Sign in/sign up pages, session-aware header/dashboard navigation, protected dashboard views, and role-based workspace navigation (Buyer/Seller/Admin).
+- **Buyer dashboard:** Overview (`/account`), orders list/detail, wishlist, insights, cart, and order download action for paid/delivered orders.
+- **Seller dashboard:** Overview, product create/edit pages, seller orders list/detail, analytics, and seller application page.
+- **Admin dashboard:** Analytics, user management, seller applications review, and product moderation pages.
+- **Seller application workflow:** Buyer can apply to become a seller; admin review/decision UI is available in admin applications page.
+- **Stripe TEST MODE checkout:** Product buy flow creates an order and checkout page starts a Stripe Checkout session through the API. UI clearly indicates Stripe test mode (no real-money claim).
+- **AI assistant/recommendations:** Assistant page and recommendation components (For You / similar/trending) consume backend recommendation/assistant APIs.
+- **Policy pages:** Public Privacy Policy (`/privacy-policy`) and Terms & Conditions (`/terms`) with footer links.
+
+## Local Development
+
+### Prerequisites
+- Node.js `>=20` (see `package.json` engines)
+- npm
+- Running PixelMart API (local or deployed) for data/auth/checkout features
+
+### Setup
 ```bash
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-Only `NEXT_PUBLIC_*` variables may be used in client code. Never commit a real
-`.env` file.
+The app runs at `http://localhost:3000` by default.
 
-## Routes (Phase 1)
+## Environment Variables
 
-- `/` — brand overview
-- `/design-system` — living reference for colour, type and components
+Copy `.env.example` to `.env.local`. Only `NEXT_PUBLIC_*` variables may be exposed to client code.
 
-Marketplace features arrive in later phases. This repository contains no
-authentication, payments, AI or fabricated marketplace data.
+| Variable | Required | Purpose | Example (from `.env.example`) |
+|---|---|---|---|
+| `NEXT_PUBLIC_API_URL` | Yes | Base URL for PixelMart API requests | `http://localhost:4000` |
+| `NEXT_PUBLIC_SITE_URL` | Yes | Public site URL used by the app | `http://localhost:3000` |
 
-## Design quality
+Do not commit real `.env.local` values.
 
-Unslop is a mandatory design quality gate. Project context lives in
-`.unslop-anything/chart.md` and review visits in `.unslop-anything/visits/`.
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start Next.js development server |
+| `npm run build` | Create production build |
+| `npm run start` | Run production server locally |
+| `npm run lint` | Run ESLint (`eslint .`) |
+| `npm run type-check` | Run TypeScript checks (`tsc --noEmit`) |
+
+## Testing Notes
+
+- Playwright is installed and E2E specs exist in `tests/e2e/`.
+- There is no `npm test` script in `package.json`. Run Playwright directly if needed (for example `npx playwright test`), with appropriate local test environment setup.
+
+## Deployment (Vercel)
+
+1. Import the client repository into Vercel.
+2. Set environment variables in Vercel Project Settings:
+   - `NEXT_PUBLIC_API_URL` (production API URL)
+   - `NEXT_PUBLIC_SITE_URL` (production client URL)
+3. Deploy the authorized branch.
+4. Verify public routes (`/`, `/explore`, `/cart`, `/privacy-policy`, `/terms`, `/sign-in`, `/sign-up`) and authenticated dashboard flows.
+
+## Known Limitations / Notes
+
+- Cart is stored in browser localStorage per signed-in user (not a server-side cart). Adding items does not create orders.
+- Checkout is single-product per Stripe/order flow; cart checkout proceeds one available item at a time.
+- Stripe integration is **TEST MODE** only. No real-money payments should be claimed.
+- Google login availability depends on server-side Better Auth/Google configuration.
+- AI features depend on server configuration and provider availability.
+- Real buyer download for the legacy paid Card Kit order is currently blocked in production because the original stored asset is missing (server-side storage/object issue), not because of the UI route.
+- This is an academic/demo project; policy pages are transparency documents, not legal certification.
