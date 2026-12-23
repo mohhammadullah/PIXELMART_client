@@ -42,6 +42,7 @@ function ExploreContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const selectedCategory = searchParams.get("category");
+  const initialQuery = searchParams.get("q") ?? searchParams.get("search") ?? "";
 
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [products, setProducts] = useState<PublicProductDto[]>([]);
@@ -50,7 +51,7 @@ function ExploreContent() {
   const [limit, setLimit] = useState(12);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [minPrice, setMinPrice] = useState<number | "" | null>(null);
   const [maxPrice, setMaxPrice] = useState<number | "" | null>(null);
   const [sort, setSort] = useState<"newest" | "price-asc" | "price-desc">("newest");
