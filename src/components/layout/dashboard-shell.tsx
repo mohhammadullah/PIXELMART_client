@@ -55,6 +55,7 @@ const NAV_BY_ROLE: Record<DashboardRole, NavGroup> = {
       { label: "My orders", href: "/buyer/orders", icon: Package },
       { label: "Wishlist", href: "/account/wishlist", icon: Heart },
       { label: "Insights", href: "/account/insights", icon: TrendingUp },
+      { label: "Become a seller", href: "/seller/apply", icon: Store },
       { label: "Explore products", href: "/explore", icon: Compass },
       { label: "AI Assistant", href: "/assistant", icon: Sparkles },
     ],
