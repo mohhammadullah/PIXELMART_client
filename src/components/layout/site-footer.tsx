@@ -31,6 +31,11 @@ const platformLinks: FooterLinkItem[] = [
   { label: "Design system", href: "/design-system" },
 ];
 
+const legalLinks: FooterLinkItem[] = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms & Conditions", href: "/terms" },
+];
+
 function FooterLink({ label, href, external }: FooterLinkItem) {
   if (external || href.startsWith("http")) {
     return (
@@ -83,7 +88,10 @@ export function SiteFooter() {
             <FooterSection title="Marketplace" links={exploreLinks} />
             <FooterSection title="Account" links={accountLinks} />
             <FooterSection title="Sellers" links={sellerLinks} />
-            <FooterSection title="Platform" links={platformLinks} />
+            <div className="grid gap-8">
+              <FooterSection title="Platform" links={platformLinks} />
+              <FooterSection title="Legal" links={legalLinks} />
+            </div>
           </div>
         </div>
 
