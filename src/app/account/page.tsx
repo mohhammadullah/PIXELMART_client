@@ -55,7 +55,7 @@ function statusClass(status: string): string {
 }
 
 export default function AccountPage() {
-  const { user, loading, refresh } = useSession();
+  const { user, loading, refresh, signOut } = useSession();
   const router = useRouter();
 
   const [name, setName] = useState(user?.name ?? "");
@@ -190,14 +190,19 @@ export default function AccountPage() {
           : "Your profile, role, and account information."
       }
       actions={
-        isBuyer ? (
-          <Button asChild size="sm" className="gap-2">
-            <Link href="/explore">
-              <Compass className="h-4 w-4" aria-hidden="true" />
-              Explore products
-            </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {isBuyer ? (
+            <Button asChild size="sm" className="gap-2">
+              <Link href="/explore">
+                <Compass className="h-4 w-4" aria-hidden="true" />
+                Explore products
+              </Link>
+            </Button>
+          ) : null}
+          <Button type="button" variant="outline" size="sm" onClick={() => void signOut()}>
+            Sign out
           </Button>
-        ) : undefined
+        </div>
       }
     >
       {isBuyer && statsError && (

@@ -120,36 +120,33 @@ test.describe("Phase 3: RBAC and User Management - Browser Tests", () => {
     });
   });
 
-  test.describe("Auth Navigation - Role Badge and Admin Link", () => {
+  test.describe("Auth Navigation - Avatar and sign out", () => {
     test.beforeEach(async ({ page }, testInfo) => {
       const email = uniqueEmail("nav", testInfo);
       await signUp(page, email, "Password123!", "Nav User");
     });
 
-    test("should show role badge for buyer", async ({ page }) => {
-      // Badge is a span with rounded-full class containing the role text.
-      // AuthNav renders twice (desktop + mobile); use .first() to avoid strict mode.
-      await expect(page.locator('header span.rounded-full:has-text("buyer")').first()).toBeVisible();
+    test("should show profile avatar linking to account", async ({ page }) => {
+      const avatar = page.locator('header a[aria-label*="profile"]').first();
+      await expect(avatar).toBeVisible();
+      await expect(avatar).toHaveAttribute("href", "/account");
     });
 
-    test("should show user name link in header", async ({ page }) => {
-      // AuthNav renders twice (desktop + mobile); use .first() to avoid strict mode.
-      await expect(page.locator('header a[href="/account"]:has-text("Nav User")').first()).toBeVisible();
+    test("should navigate to profile page when avatar is clicked", async ({ page }) => {
+      await page.locator('header a[aria-label*="profile"]').first().click();
+      await page.waitForURL("/account");
+      await expect(page.locator("h1")).toContainText("Welcome back");
     });
 
-    test("should show Sign out button", async ({ page }) => {
-      // AuthNav renders twice (desktop + mobile); use .first() to avoid strict mode.
-      await expect(page.locator('header button:has-text("Sign out")').first()).toBeVisible();
+    test("should NOT show User management link in global navbar for non-admin", async ({ page }) => {
+      await expect(page.locator('header a[href="/admin/users"]:has-text("User management")')).toHaveCount(0);
     });
 
-    test("should NOT show User management link for non-admin", async ({ page }) => {
-      await expect(page.locator('header a[href="/admin/users"]:has-text("User management")').first()).not.toBeVisible();
-    });
-
-    test("should sign out and redirect to sign in", async ({ page }) => {
-      await page.locator('header button:has-text("Sign out")').first().click();
+    test("should sign out from account page and redirect to sign in", async ({ page }) => {
+      await page.goto("/account");
+      await page.getByRole("button", { name: "Sign out" }).first().click();
       await page.waitForURL("/sign-in");
-      await expect(page.locator('button:has-text("Sign in")')).toBeVisible();
+      await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
     });
   });
 

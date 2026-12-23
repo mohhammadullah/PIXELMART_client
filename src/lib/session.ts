@@ -8,6 +8,7 @@ export type SessionUser = {
   email: string;
   role: "buyer" | "seller" | "admin";
   status: "active" | "blocked";
+  image?: string | null;
 };
 
 let accessToken: string | null = null;

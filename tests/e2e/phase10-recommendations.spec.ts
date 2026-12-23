@@ -121,10 +121,9 @@ async function signIn(page: Page, email: string, password: string) {
 }
 
 async function signOut(page: Page) {
-  await page.locator('header button:has-text("Sign out")').first().click();
-  await expect(page.locator('header a[href="/sign-in"]').first()).toBeVisible({
-    timeout: 15000,
-  });
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Sign out" }).first().click();
+  await page.waitForURL("/sign-in", { timeout: 15000 });
 }
 
 /** Sign out, then verify horizontal overflow stays contained at mobile, tablet and desktop widths. */

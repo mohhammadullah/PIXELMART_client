@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+﻿import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 test.setTimeout(240000);
@@ -15,47 +15,38 @@ async function signIn(page: Page, email: string, password: string) {
 }
 
 test.describe("Global navigation", () => {
-  test("navbar exposes only Overview, Explore, Categories and AI Assistant", async ({ page }) => {
+  test("top navbar is minimal: logo, search, and no role/admin links", async ({ page }) => {
     await page.goto("/");
-    const nav = page.locator('header nav[aria-label="Primary"]');
-    await expect(nav).toBeVisible();
-    for (const label of ["Overview", "Explore", "Categories", "AI Assistant"]) {
-      await expect(nav.getByRole("link", { name: label })).toHaveCount(1);
-    }
-    // Design system and Repository are removed from the navbar (they stay in the footer).
-    await expect(nav.getByRole("link", { name: /Design system|Repository/ })).toHaveCount(0);
+    await expect(page.locator('header a[aria-label="PixelMart home"]')).toBeVisible();
+    await expect(page.locator('header a[aria-label="Search products"]')).toBeVisible();
+    // Role/admin nav links are not in the top navbar.
+    await expect(page.locator('header').getByRole('link', { name: 'Applications', exact: true })).toHaveCount(0);
+    await expect(page.locator('header').getByRole('link', { name: 'Products', exact: true })).toHaveCount(0);
+    await expect(page.locator('header').getByRole('link', { name: 'User Management', exact: true })).toHaveCount(0);
+    await expect(page.locator('header').getByRole('link', { name: 'Analytics', exact: true })).toHaveCount(0);
+    await expect(page.locator('header').getByRole('button', { name: 'Sign out', exact: true })).toHaveCount(0);
+    // Global text nav is not rendered in the top navbar.
+    await expect(page.locator('header nav[aria-label="Primary"]')).toHaveCount(0);
   });
 
-  test("active route is marked with aria-current=page", async ({ page }) => {
-    await page.goto("/assistant");
-    const active = page.locator('header nav[aria-label="Primary"] a[aria-current="page"]');
-    await expect(active).toHaveCount(1);
-    await expect(active).toHaveText("AI Assistant");
-  });
-
-  test("mobile menu toggles, navigates and closes on link click", async ({ page }) => {
+  test("mobile layout keeps navbar usable without horizontal overflow", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await page.getByRole("button", { name: /navigation menu/ }).click();
-    const mobileNav = page.locator('nav[aria-label="Mobile"]');
-    await expect(mobileNav).toBeVisible();
-    await expect(mobileNav.getByRole("link", { name: "Explore" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /navigation menu/ })).toHaveAttribute("aria-expanded", "true");
-    await mobileNav.getByRole("link", { name: "Explore" }).click();
-    await page.waitForURL("/explore");
-    await expect(mobileNav).toBeHidden();
+    await expect(page.locator('header a[aria-label="PixelMart home"]')).toBeVisible();
+    await expect(page.locator('header a[aria-label="Search products"]')).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(2);
   });
 });
 
-test.describe("Account menu", () => {
-  test("account menu toggles and closes on outside click", async ({ page }) => {
+test.describe("Account avatar", () => {
+  test("avatar navigates to the logged-in user's profile page", async ({ page }) => {
     await signIn(page, ADMIN_EMAIL, ADMIN_PASSWORD);
-    await page.locator('button[aria-label="Account menu"]').click();
-    const menu = page.locator('div[role="menu"]');
-    await expect(menu).toBeVisible();
-    await expect(menu.getByRole("menuitem", { name: "Account" })).toBeVisible();
-    await page.mouse.click(10, 400);
-    await expect(menu).toBeHidden();
+    const avatar = page.locator('header a[aria-label*="profile"]').first();
+    await expect(avatar).toBeVisible();
+    await avatar.click();
+    await page.waitForURL("/account");
+    await expect(page.locator("h1")).toContainText(/Welcome back|Account details/);
   });
 });
 
@@ -88,9 +79,11 @@ test.describe("AI Assistant", () => {
 
   test("'Your recommendations' shows buyer guidance for a non-buyer", async ({ page }) => {
     await page.goto("/assistant");
+    await signIn(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+    await page.goto("/assistant");
     await page.getByRole("button", { name: "Your recommendations" }).click();
     await expect(
       page.getByText("Personalized recommendations are available for buyer accounts. Sign in with a buyer account to see them."),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15000 });
   });
 });

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { useSession } from "@/components/auth/session-provider";
+import { Button } from "@/components/ui/button";
 
 export type DashboardRole = "buyer" | "seller" | "admin";
 
@@ -81,7 +82,7 @@ const NAV_BY_ROLE: Record<DashboardRole, NavGroup> = {
     icon: Shield,
     items: [
       { label: "Analytics", href: "/admin/analytics", icon: TrendingUp },
-      { label: "Users", href: "/admin/users", icon: Users },
+      { label: "User Management", href: "/admin/users", icon: Users },
       { label: "Applications", href: "/admin/applications", icon: ClipboardCheck },
       { label: "Products", href: "/admin/products", icon: Package },
       { label: "Account", href: "/account", icon: Settings },
@@ -113,7 +114,7 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
-  const { user } = useSession();
+  const { user, signOut } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
   const group = NAV_BY_ROLE[role];
@@ -194,6 +195,11 @@ export function DashboardShell({
           className="mb-6 rounded-xl border border-line bg-surface p-3 shadow-sm lg:hidden"
         >
           {renderNav(true)}
+          <div className="mt-2 border-t border-line pt-2">
+            <Button type="button" variant="ghost" size="sm" className="w-full justify-start text-muted-foreground hover:text-ink" onClick={() => { setMenuOpen(false); void signOut(); }}>
+              Sign out
+            </Button>
+          </div>
         </div>
       ) : null}
 
@@ -216,6 +222,12 @@ export function DashboardShell({
             </div>
 
             <div className="border-t border-line pt-4">{renderNav(false)}</div>
+
+            <div className="mt-4 border-t border-line pt-4 px-1">
+              <Button type="button" variant="ghost" size="sm" className="w-full justify-start text-muted-foreground hover:text-ink" onClick={() => void signOut()}>
+                Sign out
+              </Button>
+            </div>
 
             <p className="mt-4 border-t border-line px-3 pt-4 text-xs leading-relaxed text-muted-foreground">
               {group.summary}

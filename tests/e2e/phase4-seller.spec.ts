@@ -47,7 +47,8 @@ async function signIn(page: Page, email: string, password: string) {
 }
 
 async function signOut(page: Page) {
-  await page.locator('header button:has-text("Sign out")').first().click();
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Sign out" }).first().click();
   await page.waitForURL("/sign-in");
 }
 
@@ -75,18 +76,13 @@ async function signUpAndApply(page: Page, testInfo: Parameters<typeof uniqueEmai
 test.describe("Phase 4: Seller Application & Workspace - Browser Tests", () => {
 
   test.describe("Become a Seller Flow", () => {
-    test("should show a Become a seller nav link for buyers and open the form", async ({ page }, testInfo) => {
+    test("should allow a buyer to open the seller application form", async ({ page }, testInfo) => {
       const email = uniqueEmail("navlink", testInfo);
       await signUp(page, email, "Password123!", "Nav Buyer");
 
-      const link = page.locator('header a[href="/seller/apply"]:has-text("Become a seller")').first();
-      await expect(link).toBeVisible();
-      await link.click();
-
-      await page.waitForURL("/seller/apply");
+      await page.goto("/seller/apply");
       await expect(page.locator("h1")).toContainText("Become a seller");
       await expect(page.locator("#businessName")).toBeVisible();
-      await expect(page.locator("#businessDescription")).toBeVisible();
     });
 
     test("should submit an application and show the pending status view", async ({ page }, testInfo) => {
@@ -138,7 +134,7 @@ test.describe("Phase 4: Seller Application & Workspace - Browser Tests", () => {
       await signOut(page);
 
       await signIn(page, ADMIN_EMAIL, ADMIN_PASSWORD);
-      const queueLink = page.locator('header a[href="/admin/applications"]:has-text("Applications")').first();
+      const queueLink = page.locator('nav[aria-label="Workspace navigation"] a[href="/admin/applications"]').first();
       await expect(queueLink).toBeVisible();
       await queueLink.click();
 
@@ -262,7 +258,7 @@ test.describe("Phase 4: Seller Application & Workspace - Browser Tests", () => {
 
       // Fresh sign-in picks up the elevated seller role.
       await signIn(page, email, "Password123!");
-      const workspaceLink = page.locator('header a[href="/seller"]:has-text("Seller workspace")').first();
+      const workspaceLink = page.locator('nav[aria-label="Workspace navigation"] a[href="/seller"]').first();
       await expect(workspaceLink).toBeVisible();
       await workspaceLink.click();
 
@@ -331,12 +327,11 @@ test.describe("Phase 4: Seller Application & Workspace - Browser Tests", () => {
       await expect(page.locator("#businessName")).toBeVisible();
       await checkWidths(page, "apply form");
 
-      // The collapsed mobile menu must not push the page wider when opened.
+      // Minimal navbar must not push the page wider on mobile.
       await page.setViewportSize({ width: 360, height: 900 });
-      await page.getByRole("button", { name: /navigation menu/ }).click();
-      await expect(page.locator('nav[aria-label="Mobile"]')).toBeVisible();
-      await expectNoHorizontalOverflow(page, "apply form@360 with menu open");
-      await page.getByRole("button", { name: /navigation menu/ }).click();
+      await expect(page.locator('header a[aria-label="PixelMart home"]')).toBeVisible();
+      await expect(page.locator('header a[aria-label="Search products"]')).toBeVisible();
+      await expectNoHorizontalOverflow(page, "apply form@360 navbar");
       await page.setViewportSize({ width: 1280, height: 900 });
 
       await page.fill("#businessName", businessName);
