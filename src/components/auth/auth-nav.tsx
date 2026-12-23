@@ -44,7 +44,7 @@ export function AuthNav() {
       ) : null}
       <Link
         href="/account"
-        className="inline-flex min-h-10 items-center rounded-full border border-[#D1FAE5] bg-white px-3 text-sm font-medium text-[#064E3B] transition-colors hover:bg-[#D1FAE5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+        className="hidden min-[360px]:inline-flex min-h-10 items-center rounded-full border border-[#D1FAE5] bg-white px-3 text-sm font-medium text-[#064E3B] transition-colors hover:bg-[#D1FAE5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
       >
         Dashboard
       </Link>

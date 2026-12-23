@@ -34,7 +34,7 @@ export default function AdminProductsPage() {
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [reviewReason, setReviewReason] = useState("");
   const [saving, setSaving] = useState(false);
@@ -44,22 +44,26 @@ export default function AdminProductsPage() {
   const loadProducts = useCallback(async () => {
     setBusy(true);
     setError(null);
-    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-    if (statusFilter) params.set("status", statusFilter);
-    const response = await apiFetch(`/api/admin/products?${params.toString()}`);
-    const data = (await response.json()) as {
-      products?: SellerProductDto[];
-      total?: number;
-      error?: string;
-    };
-    if (!response.ok) {
-      setError(data.error ?? "Could not load products.");
+    try {
+      const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+      if (statusFilter) params.set("status", statusFilter);
+      const response = await apiFetch(`/api/admin/products?${params.toString()}`);
+      const data = (await response.json()) as {
+        products?: SellerProductDto[];
+        total?: number;
+        error?: string;
+      };
+      if (!response.ok) {
+        setError(data.error ?? "Could not load products.");
+        return;
+      }
+      setProducts(data.products ?? []);
+      setTotal(data.total ?? 0);
+    } catch {
+      setError("Could not load products.");
+    } finally {
       setBusy(false);
-      return;
     }
-    setProducts(data.products ?? []);
-    setTotal(data.total ?? 0);
-    setBusy(false);
   }, [page, limit, statusFilter]);
 
   useEffect(() => {
