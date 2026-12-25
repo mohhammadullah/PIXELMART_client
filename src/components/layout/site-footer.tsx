@@ -9,6 +9,7 @@ type FooterLinkItem = {
 };
 
 const exploreLinks: FooterLinkItem[] = [
+  { label: "Home", href: "/" },
   { label: "All products", href: "/explore" },
   { label: "Categories", href: "/categories" },
   { label: "AI Assistant", href: "/assistant" },
@@ -29,6 +30,8 @@ const sellerLinks: FooterLinkItem[] = [
 ];
 
 const platformLinks: FooterLinkItem[] = [
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
   { label: "Design system", href: "/design-system" },
 ];
 
@@ -82,6 +85,24 @@ export function SiteFooter() {
             </p>
             <div className="mt-6 inline-flex items-center rounded-full border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-muted-foreground">
               Payments currently run in Stripe test mode
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <span className="text-xs text-muted-foreground">Support &amp; social:</span>
+              <Link href="/contact" className="text-xs font-medium text-ink underline underline-offset-4">
+                Contact support
+              </Link>
+              <a
+                href="https://x.com/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="X (formerly Twitter)"
+                title="X (formerly Twitter)"
+                className="inline-flex size-8 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-muted-surface"
+              >
+                <svg viewBox="0 0 24 24" className="size-3.5 fill-current" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </a>
             </div>
           </div>
 

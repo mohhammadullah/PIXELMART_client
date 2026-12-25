@@ -22,9 +22,17 @@ export function AuthNav() {
 
   if (!user) {
     return (
-      <Button asChild variant="outline" size="sm" className="border-[#059669] text-[#059669] hover:bg-[#D1FAE5] hover:text-[#064E3B]">
-        <Link href="/sign-in">Sign in</Link>
-      </Button>
+      <div className="flex items-center gap-2">
+        <Link
+          href="/sign-up"
+          className="hidden min-h-10 items-center rounded-full px-2 text-sm font-medium text-[#064E3B] transition-colors hover:text-[#059669] sm:inline-flex"
+        >
+          Register
+        </Link>
+        <Button asChild variant="outline" size="sm" className="border-[#059669] text-[#059669] hover:bg-[#D1FAE5] hover:text-[#064E3B]">
+          <Link href="/sign-in">Sign in</Link>
+        </Button>
+      </div>
     );
   }
 

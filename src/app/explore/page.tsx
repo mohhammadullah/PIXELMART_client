@@ -12,19 +12,40 @@ import {
   type CategoryDto,
   type PublicProductDto,
   type PublicProductListParams,
+  type PublicProductSort,
   fetchCategories,
   fetchPublicProducts,
 } from "@/lib/products";
 
-const SORT_OPTIONS = [
+const SORT_OPTIONS: Array<{ value: PublicProductSort; label: string }> = [
   { value: "newest", label: "Newest" },
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
-] as const;
+  { value: "best-selling", label: "Best Selling / Most Popular" },
+];
 
 const LIMIT_OPTIONS = [12, 24, 48] as const;
 
-function sortLabel(value: "newest" | "price-asc" | "price-desc"): string {
+const RATING_OPTIONS = [
+  { value: "", label: "Any rating" },
+  { value: "4", label: "4★ & up" },
+  { value: "3", label: "3★ & up" },
+  { value: "2", label: "2★ & up" },
+  { value: "1", label: "1★ & up" },
+] as const;
+
+const FILE_TYPE_OPTIONS = [
+  { value: "", label: "All file types" },
+  { value: "zip", label: "ZIP archives" },
+  { value: "pdf", label: "PDF guides" },
+  { value: "text", label: "Plain text" },
+  { value: "md", label: "Markdown" },
+  { value: "json", label: "JSON" },
+  { value: "png", label: "PNG images" },
+  { value: "svg", label: "SVG vectors" },
+] as const;
+
+function sortLabel(value: PublicProductSort): string {
   switch (value) {
     case "newest":
       return "Sorted by newest";
@@ -32,6 +53,8 @@ function sortLabel(value: "newest" | "price-asc" | "price-desc"): string {
       return "Price: Low to High";
     case "price-desc":
       return "Price: High to Low";
+    case "best-selling":
+      return "Best Selling / Most Popular";
     default:
       return "Sorted by newest";
   }
@@ -47,6 +70,7 @@ function ExploreContent() {
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [products, setProducts] = useState<PublicProductDto[]>([]);
   const [total, setTotal] = useState(0);
+  const [backendTotalPages, setBackendTotalPages] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(12);
   const [loading, setLoading] = useState(true);
@@ -54,7 +78,9 @@ function ExploreContent() {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [minPrice, setMinPrice] = useState<number | "" | null>(null);
   const [maxPrice, setMaxPrice] = useState<number | "" | null>(null);
-  const [sort, setSort] = useState<"newest" | "price-asc" | "price-desc">("newest");
+  const [minRating, setMinRating] = useState<number | "">("");
+  const [fileType, setFileType] = useState<string>("");
+  const [sort, setSort] = useState<PublicProductSort>("newest");
   const [showFilters, setShowFilters] = useState(false);
 
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -70,8 +96,10 @@ function ExploreContent() {
     if (maxPrice !== null && maxPrice !== "" && Number.isFinite(Number(maxPrice))) {
       params.maxPrice = Math.max(0, Math.round(Number(maxPrice) * 100));
     }
+    if (minRating !== "") params.minRating = Number(minRating);
+    if (fileType) params.fileType = fileType;
     return params;
-  }, [selectedCategory, searchQuery, minPrice, maxPrice, sort, page, limit]);
+  }, [selectedCategory, searchQuery, minPrice, maxPrice, minRating, fileType, sort, page, limit]);
 
   const load = useCallback(async () => {
     const [cats, catalog] = await Promise.all([
@@ -89,6 +117,7 @@ function ExploreContent() {
         setCategories(cats);
         setProducts(catalog.products);
         setTotal(catalog.total);
+        setBackendTotalPages(catalog.totalPages ?? null);
         setError(null);
         setLoading(false);
       },
@@ -103,20 +132,28 @@ function ExploreContent() {
     };
   }, [load, reloadNonce]);
 
-  const pages = Math.max(1, Math.ceil(total / limit));
+  const pages = Math.max(1, backendTotalPages ?? Math.ceil(total / limit));
 
   const applyFilters = () => {
     setPage(1);
     setReloadNonce((n) => n + 1);
   };
 
-  const hasActiveFilters = selectedCategory || searchQuery || minPrice !== null && minPrice !== "" || maxPrice !== null && maxPrice !== "";
+  const hasActiveFilters =
+    selectedCategory ||
+    searchQuery ||
+    (minPrice !== null && minPrice !== "") ||
+    (maxPrice !== null && maxPrice !== "") ||
+    minRating !== "" ||
+    fileType !== "";
 
   const clearFilters = () => {
     router.replace(pathname, { scroll: false });
     setSearchQuery("");
     setMinPrice(null);
     setMaxPrice(null);
+    setMinRating("");
+    setFileType("");
     setSort("newest");
     setPage(1);
     setReloadNonce(n => n + 1);
@@ -187,7 +224,7 @@ function ExploreContent() {
           <select
             value={sort}
             onChange={(e) => {
-              setSort(e.target.value as "newest" | "price-asc" | "price-desc");
+              setSort(e.target.value as PublicProductSort);
               setPage(1);
               setReloadNonce(n => n + 1);
             }}
@@ -304,6 +341,48 @@ function ExploreContent() {
                   aria-label="Maximum price in dollars"
                 />
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="rating-filter" className="text-sm font-medium text-ink">
+                Minimum rating
+              </label>
+              <select
+                id="rating-filter"
+                value={minRating}
+                onChange={(e) => {
+                  setMinRating(e.target.value === "" ? "" : Number(e.target.value));
+                  applyFilters();
+                }}
+                className="h-10 w-full rounded-md border border-input bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              >
+                {RATING_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor="file-type-filter" className="text-sm font-medium text-ink">
+                File type
+              </label>
+              <select
+                id="file-type-filter"
+                value={fileType}
+                onChange={(e) => {
+                  setFileType(e.target.value);
+                  applyFilters();
+                }}
+                className="h-10 w-full rounded-md border border-input bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              >
+                {FILE_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>

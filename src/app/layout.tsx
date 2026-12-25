@@ -4,6 +4,7 @@ import { SessionProvider } from "@/components/auth/session-provider";
 import { RouteScrollReset } from "@/components/layout/route-scroll-reset";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ToastBanner } from "@/components/layout/toast-banner";
 
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({
           <SiteHeader />
           <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
           <SiteFooter />
+          <ToastBanner />
         </SessionProvider>
       </body>
     </html>

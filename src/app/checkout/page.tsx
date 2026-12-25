@@ -123,24 +123,27 @@ export default function CheckoutPage() {
 
   if (sessionId) {
     const success = sessionStatus === "payment_success";
+    const failed = sessionStatus === "payment_failed";
     return (
       <div className="page-shell py-16">
         <div className="mx-auto max-w-2xl">
           <p className="eyebrow">Checkout result</p>
           <h1 className="mt-4 text-title">
-            {success ? "Payment successful" : "Payment cancelled"}
+            {success ? "Payment successful" : failed ? "Payment failed" : "Payment cancelled"}
           </h1>
           <Card className={`mt-8 border-2 ${success ? "border-mint" : "border-destructive/50"}`}>
             <CardHeader>
               <CardTitle>
-                {success ? "Thank you for your purchase" : "No charge was made"}
+                {success ? "Thank you for your purchase" : failed ? "Payment could not be completed" : "No charge was made"}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
                 {success
-                  ? "Your payment has been received. Your order is being prepared."
-                  : "You cancelled the payment. Your order is still pending and you can try again."}
+                  ? "Your payment has been received. Confirm your order status in My Orders."
+                  : failed
+                    ? "The payment was not completed. No product access has been granted; check My Orders or return to your cart to try again."
+                    : "You cancelled the payment. Your order is still pending and you can try again."}
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button asChild>

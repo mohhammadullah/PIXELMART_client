@@ -125,28 +125,39 @@ export async function fetchCategories(): Promise<CategoryDto[]> {
   return data.categories;
 }
 
+export type PublicProductSort = "newest" | "price-asc" | "price-desc" | "best-selling";
+
 export type PublicProductListParams = {
   category?: string;
   search?: string;
   minPrice?: number;
   maxPrice?: number;
-  sort?: "newest" | "price-asc" | "price-desc";
+  minRating?: number;
+  fileType?: string;
+  sort?: PublicProductSort;
   page?: number;
   limit?: number;
 };
 
-export async function fetchPublicProducts(params?: PublicProductListParams): Promise<{
+export type PublicProductListResponse = {
   products: PublicProductDto[];
   total: number;
   page: number;
   limit: number;
+  totalPages?: number;
   category?: CategoryDto | null;
-}> {
+};
+
+export async function fetchPublicProducts(
+  params?: PublicProductListParams,
+): Promise<PublicProductListResponse> {
   const qs = new URLSearchParams();
   if (params?.category) qs.set("category", params.category);
   if (params?.search) qs.set("search", params.search);
   if (params?.minPrice !== undefined) qs.set("minPrice", String(params.minPrice));
   if (params?.maxPrice !== undefined) qs.set("maxPrice", String(params.maxPrice));
+  if (params?.minRating !== undefined) qs.set("minRating", String(params.minRating));
+  if (params?.fileType) qs.set("fileType", params.fileType);
   if (params?.sort) qs.set("sort", params.sort);
   if (params?.page) qs.set("page", String(params.page));
   if (params?.limit) qs.set("limit", String(params.limit));
@@ -158,13 +169,7 @@ export async function fetchPublicProducts(params?: PublicProductListParams): Pro
   if (!response.ok) {
     return { products: [], total: 0, page: 1, limit: params?.limit ?? 12, category: null };
   }
-  return (await response.json()) as {
-    products: PublicProductDto[];
-    total: number;
-    page: number;
-    limit: number;
-    category?: CategoryDto | null;
-  };
+  return (await response.json()) as PublicProductListResponse;
 }
 
 export async function fetchCategoryProducts(

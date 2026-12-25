@@ -14,6 +14,7 @@ export default function SignUpPage() {
   const { user, loading, refresh } = useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [image, setImage] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -23,13 +24,25 @@ export default function SignUpPage() {
     setBusy(true);
     setError(null);
 
-    if (password.length < 8) {
-      setError("Use at least 8 characters for your password.");
+    if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
+      setError("Use at least 8 characters with one uppercase and one lowercase letter.");
       setBusy(false);
       return;
     }
 
-    const result = await authClient.signUp.email({ name, email, password });
+    const trimmedImage = image.trim();
+    if (trimmedImage && !/^https?:\/\/\S+$/i.test(trimmedImage)) {
+      setError("Profile photo must be a valid direct image link (http or https).");
+      setBusy(false);
+      return;
+    }
+
+    const result = await authClient.signUp.email({
+      name,
+      email,
+      password,
+      ...(trimmedImage ? { image: trimmedImage } : {}),
+    });
     if (result.error) {
       setError(result.error.message ?? "We could not create the account. Try a different email.");
       setBusy(false);
@@ -37,6 +50,14 @@ export default function SignUpPage() {
     }
 
     await refresh();
+    try {
+      window.sessionStorage.setItem(
+        "pixelmart_toast",
+        "Account created. Welcome to PixelMart — you are signed in as a Buyer.",
+      );
+    } catch {
+      // Toast is optional when session storage is unavailable.
+    }
     router.push("/account");
   }
 
@@ -81,6 +102,20 @@ export default function SignUpPage() {
             />
           </div>
           <div className="flex flex-col gap-2">
+            <label htmlFor="image" className="text-sm font-medium">Profile photo URL (optional)</label>
+            <Input
+              id="image"
+              name="image"
+              type="url"
+              autoComplete="photo"
+              placeholder="https://example.com/avatar.png"
+              value={image}
+              onChange={(event) => setImage(event.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">Direct image link. Leave blank to use initials.</p>
+          </div>
+
+          <div className="flex flex-col gap-2">
             <label htmlFor="password" className="text-sm font-medium">Password</label>
             <Input
               id="password"
@@ -92,7 +127,9 @@ export default function SignUpPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <p className="text-xs text-muted-foreground">At least 8 characters.</p>
+            <p className="text-xs text-muted-foreground">
+              At least 8 characters, including one uppercase and one lowercase letter.
+            </p>
           </div>
 
           {error ? (

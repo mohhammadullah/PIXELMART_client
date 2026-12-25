@@ -1,9 +1,10 @@
-﻿import Link from "next/link";
-import { ArrowRight, BadgeCheck, Package, ShieldCheck, Sparkles, Store } from "lucide-react";
+﻿import { ArrowRight, BadgeCheck, Package, ShieldCheck, Sparkles, Store } from "lucide-react";
 
 import { PressableLink } from "@/components/motion/pressable-link";
 import { CategoryDiscovery } from "@/components/products/category-discovery";
+import { CustomerReviews } from "@/components/products/customer-reviews";
 import { ForYouRecommendations } from "@/components/products/for-you-recommendations";
+import { HeroSearch } from "@/components/products/hero-search";
 import { TrendingRecommendations } from "@/components/products/trending-recommendations";
 
 const trustPoints = [
@@ -45,7 +46,8 @@ export default function HomePage() {
               resources. Discover approved work from independent makers, or open a storefront and
               sell your own.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <HeroSearch />
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <PressableLink href="/explore" className="gap-2">
                 Explore products
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -58,7 +60,7 @@ export default function HomePage() {
                 Sell on PixelMart
               </PressableLink>
             </div>
-            <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-2">
                 <span className="size-1.5 rounded-full bg-mint" aria-hidden="true" />
                 Curated catalog
@@ -175,6 +177,19 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="customer-reviews" className="border-t border-line bg-surface/50">
+        <div className="page-shell py-14 md:py-20">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Customer reviews</p>
+            <h2 id="customer-reviews" className="mt-3 text-title">Feedback from verified purchases</h2>
+            <p className="mt-4 text-muted-foreground">
+              Every published review comes from a buyer with a confirmed paid order for that product.
+            </p>
+          </div>
+          <CustomerReviews />
         </div>
       </section>
 
