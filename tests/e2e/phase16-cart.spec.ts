@@ -26,20 +26,31 @@ const product = {
 
 test("guest cart route redirects to sign-in with next", async ({ page }) => {
   await page.goto("/cart");
-  await expect(page).toHaveURL(/\/sign-in\?next=%2Fcart/);
+  await page.waitForURL(/\/sign-in/, { timeout: 15000 });
+  // Assert the semantic contract (sign-in URL carrying the /cart return path)
+  // rather than a specific percent-encoding: "?next=/cart" and "?next=%2Fcart"
+  // decode identically via URLSearchParams, and the app builds raw paths.
+  const url = new URL(page.url());
+  expect(url.pathname).toBe("/sign-in");
+  expect(url.searchParams.get("next")).toBe("/cart");
 });
 
 test("cart page shows empty state and explore link for signed-in buyer (mocked)", async ({ page }) => {
-  await page.route("**/api/auth/get-session", async (route) => {
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ session: { id: "s1", userId: "buyer-1" }, user: { id: "buyer-1", name: "Buyer", email: "buyer@example.com", role: "buyer", status: "active" } }) });
-  });
-  await page.route("**/api/me", async (route) => {
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ user: { id: "buyer-1", name: "Buyer", email: "buyer@example.com", role: "buyer", status: "active" } }) });
+  // The client session layer (src/lib/session.ts) issues a short-lived JWT via
+  // /api/auth/session-token; the app never calls /api/auth/get-session or
+  // /api/me during the cart flow, so mock the endpoint actually used.
+  await page.route("**/api/auth/session-token", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ token: "e2e-mock-token", user: { id: "buyer-1", name: "Buyer", email: "buyer@example.com", role: "buyer", status: "active" } }) });
   });
   await page.addInitScript(() => {
     window.localStorage.setItem("pixelmart.cart.v1.buyer-1", JSON.stringify([]));
   });
   await page.goto("/cart");
   await expect(page.getByRole("heading", { name: "Your cart is empty" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explore products" })).toBeVisible();
+  // The buyer workspace sidebar and the empty-state card both expose an
+  // "Explore products" link; assert both so the locator stays unambiguous.
+  const exploreLinks = page.getByRole("link", { name: "Explore products" });
+  await expect(exploreLinks).toHaveCount(2);
+  await expect(exploreLinks.first()).toBeVisible();
+  await expect(exploreLinks.last()).toBeVisible();
 });
