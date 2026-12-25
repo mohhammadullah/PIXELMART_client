@@ -10,6 +10,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { apiFetch } from "@/lib/session";
 import { formatPriceCents } from "@/lib/products";
 
+interface OrderItem {
+  productId?: string;
+  id?: string;
+  productTitle?: string;
+  title?: string;
+  priceCents?: number;
+  quantity?: number;
+}
+
 interface BuyerOrder {
   _id: string;
   buyerId: string;
@@ -20,14 +29,20 @@ interface BuyerOrder {
   sellerShareCents: number;
   status: "pending" | "paid" | "shipped" | "out_for_delivery" | "delivered" | "cancelled" | "expired";
   createdAt: string;
-  products?: Array<{ id: string; title: string; priceCents: number; quantity?: number }>;
+  products?: OrderItem[];
+  items?: OrderItem[];
+  product?: { id?: string; title?: string } | null;
 }
 
-interface ProductItem {
-  id: string;
-  title: string;
-  priceCents?: number;
-  quantity?: number;
+function orderItems(order: BuyerOrder): OrderItem[] {
+  if (Array.isArray(order.items) && order.items.length > 0) return order.items;
+  if (Array.isArray(order.products) && order.products.length > 0) return order.products;
+  if (order.product?.title) {
+    const fallback: OrderItem = { title: order.product.title };
+    if (order.product.id) fallback.id = order.product.id;
+    return [fallback];
+  }
+  return [];
 }
 
 export default function BuyerOrdersPage() {
@@ -223,21 +238,23 @@ export default function BuyerOrdersPage() {
                       </div>
                     </td>
                     <td className="py-4 pr-4">
-                      {order.products
-                        ? order.products.map(
-                            (p: ProductItem) =>
-                              <div
-                                key={p.id}
-                                className="flex items-center gap-2 text-xs"
-                              >
-                                <span className="w-2 h-2 rounded-full bg-primary" />
-                                {p.title ?? "Product"}
-                              </div>
-                          )
-                        : (
-                            <span className="text-muted-foreground">No products</span>
-                          )}
-                      </td>
+                      {(() => {
+                        const items = orderItems(order);
+                        if (items.length === 0) {
+                          return <span className="text-muted-foreground">No products</span>;
+                        }
+                        return items.map((p, idx) => {
+                          const key = p.id ?? p.productId ?? `${order._id}-${idx}`;
+                          const title = p.title ?? p.productTitle ?? "Product";
+                          return (
+                            <div key={key} className="flex items-center gap-2 text-xs">
+                              <span className="w-2 h-2 rounded-full bg-primary" />
+                              {title}
+                            </div>
+                          );
+                        });
+                      })()}
+                    </td>
                     <td className="py-4 pr-4">
                       <div className="font-medium text-ink">{formatPriceCents(totalCents)}</div>
                     </td>
