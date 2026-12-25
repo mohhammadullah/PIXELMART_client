@@ -8,10 +8,44 @@ import { ToastBanner } from "@/components/layout/toast-banner";
 
 import "./globals.css";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://pixelmart-client-eight.vercel.app";
+
 export const metadata: Metadata = {
-  title: "PixelMart — Digital craft marketplace",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "PixelMart — Digital craft marketplace",
+    template: "%s | PixelMart",
+  },
   description:
-    "A curated marketplace for digital products, built with a distinct editorial identity.",
+    "PixelMart is a curated multi-vendor marketplace for original digital products — UI kits, templates, icons, type, developer tools, and guides.",
+  applicationName: "PixelMart",
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icons/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+      { url: "/icons/favicon-16x16.png", type: "image/png", sizes: "16x16" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: ["/favicon.ico"],
+  },
+  openGraph: {
+    type: "website",
+    siteName: "PixelMart",
+    title: "PixelMart — Digital craft marketplace",
+    description:
+      "Discover and sell original digital products with secure checkout, private delivery, and verified reviews.",
+    url: siteUrl,
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "PixelMart digital marketplace" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PixelMart — Digital craft marketplace",
+    description:
+      "Discover and sell original digital products with secure checkout, private delivery, and verified reviews.",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function RootLayout({

@@ -4,19 +4,33 @@ import type { MouseEventHandler } from "react";
 
 import { cn } from "@/lib/utils";
 
+/** Original PixelMart mark: geometric pixel "P" in the brand emerald palette. */
 export function PixelMark({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 32 32"
+      viewBox="0 0 64 64"
       role="img"
       aria-label="PixelMart mark"
-      className={cn("size-7 text-primary", className)}
-      fill="none"
+      className={cn("size-8 shrink-0", className)}
+      xmlns="http://www.w3.org/2000/svg"
     >
-      <rect x="1.5" y="11" width="9" height="9" rx="2" fill="currentColor" />
-      <rect x="11.5" y="4" width="9" height="9" rx="2" fill="currentColor" opacity="0.5" />
-      <rect x="11.5" y="19" width="9" height="9" rx="2" fill="currentColor" opacity="0.5" />
-      <rect x="21.5" y="11" width="9" height="9" rx="2" fill="currentColor" />
+      <defs>
+        <linearGradient id="pmg-mark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#10B981" />
+          <stop offset="100%" stopColor="#059669" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="18" fill="#064E3B" />
+      <g fill="url(#pmg-mark)">
+        <rect x="16" y="14" width="10" height="10" rx="3" />
+        <rect x="28" y="14" width="10" height="10" rx="3" />
+        <rect x="40" y="14" width="10" height="10" rx="3" fill="#34D399" />
+        <rect x="16" y="26" width="10" height="10" rx="3" />
+        <rect x="28" y="26" width="10" height="10" rx="3" />
+        <rect x="40" y="26" width="10" height="10" rx="3" />
+        <rect x="16" y="38" width="10" height="10" rx="3" />
+      </g>
+      <rect x="42" y="40" width="6" height="6" rx="2" fill="#D1FAE5" opacity="0.9" />
     </svg>
   );
 }
@@ -31,7 +45,7 @@ export function Logo({ className, onClick }: { className?: string; onClick?: Mou
     >
       <PixelMark />
       <span className="font-display text-xl font-semibold tracking-tight text-ink">
-        PixelMart
+        Pixel<span className="text-primary">Mart</span>
       </span>
     </Link>
   );
