@@ -96,4 +96,17 @@ Do not commit real `.env.local` values.
 - Google login availability depends on server-side Better Auth/Google configuration.
 - AI features depend on server configuration and provider availability.
 - Real buyer download for the legacy paid Card Kit order is currently blocked in production because the original stored asset is missing (server-side storage/object issue), not because of the UI route.
+- Three legacy approved products currently have missing stored object/preview assets (`PixelMart Test UI Card Kit`, `Public Sans`, `Inter`). Original files were not fabricated/replaced.
+- Genuine reviews are real verified-purchase reviews only. As of final audit, 1 genuine review exists (no fake reviews created).
 - This is an academic/demo project; policy pages are transparency documents, not legal certification.
+
+## Final Submission (2026-12-25)
+
+- Final client branch/SHA: `feat/phase-14-full-execution-authorization` @ `5afe52b561bc7a2f2ef2f90f2edfe57bfdfb06f9`
+- Final server branch/SHA: `feat/phase-14-full-execution-authorization` @ `ded4be53057cf8db9b8c425ffcff74c661b1d60c`
+- Production client: https://pixelmart-client-eight.vercel.app (Vercel, READY)
+- Production API: https://pixelmart-server-b1vu.onrender.com
+- Branding: original PixelMart pixel-P logo, favicon/app icons, manifest, and OG metadata included.
+- Verified TEST MODE purchase: one real $5.00 Stripe TEST MODE checkout completed (Code Card Pack), order paid, 10%/90% split recorded, download available, genuine verified-purchase review submitted and visible.
+- Quality gates: type-check PASS, lint PASS (0 errors), build PASS, Playwright E2E 60/60 PASS.
+- Admin password is not included in repo/docs; provide via secure submission channel.
